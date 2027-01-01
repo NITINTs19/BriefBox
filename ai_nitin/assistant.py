@@ -89,9 +89,13 @@ def by_rules(view: dict, text: str, before: list) -> dict:
             found = [_suggestion(d, option, text)]
     waiting = {*_waiting(view, before), *[s["decision"] for s in found]}
     rest = [x for x in left if x["id"] not in waiting]
-    missed = not found and asked and any(x["id"] == asked for x in rest)
-    if missed and [m.get("ask") for m in before if m["by"] == "ai"][-2:] == [asked, asked]:  # asked twice already: go on, and come back later
-        rest = [x for x in rest if x["id"] != asked] or rest
+    missed = not found and any(x["id"] == asked for x in rest)
+    earlier = [m.get("ask") for m in before if m["by"] == "ai"]
+    rest.sort(key=lambda x: x["id"] in earlier)  # questions nobody has heard yet come first
+    if missed and earlier[-2:] != [asked, asked]:
+        rest.sort(key=lambda x: x["id"] != asked)  # ask once more
+    elif missed:
+        rest.sort(key=lambda x: x["id"] == asked)  # asked twice already: go on, and come back to it at the end
     parts = ["I understood this answer. Press the button or say save it."] if found else ["I could not match that to an option."] if missed else []
     if rest:
         parts.append(("Next question: " if found else "") + _question(rest[0]))
