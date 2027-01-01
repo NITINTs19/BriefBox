@@ -27,7 +27,7 @@ def shop():
 def test_recording_becomes_words_and_gets_the_project_words(shop, monkeypatch):
     client, pid = shop
     seen = []
-    monkeypatch.setattr(ai, "ask", lambda prompt, schema, made=None: seen.append((prompt, made)) or '{"heard": " size-உம்  colour-உம் வேணும் "}')
+    monkeypatch.setattr(ai, "ask", lambda prompt, schema, made=None, fast=False: seen.append((prompt, made)) or '{"heard": " size-உம்  colour-உம் வேணும் "}')
     assert market.hear(client, {"sound": WAV, "language": "ta-IN", "key": pid})["text"] == "size-உம் colour-உம் வேணும்"
     assert "Size and colour" in seen[0][0] and "Tamil letters" in seen[0][0] and seen[0][1] == WAV
 
@@ -104,3 +104,12 @@ def test_sound_is_found_and_gets_a_wav_header(monkeypatch):
     monkeypatch.setattr(ai, "_post", lambda path, body, timeout: sent.append(body) or {"steps": [{"type": "model_output", "content": [{"type": "audio", "data": base64.b64encode(b"\1\2" * 50).decode()}]}]})
     made = sound.speak("vanakkam", "ta-IN")
     assert made[:4] == b"RIFF" and len(made) == 144 and sent[0]["store"] is False
+
+
+def test_a_slow_or_failing_model_does_not_hold_up_the_talk():
+    import time
+    began = time.monotonic()
+    assert ai.first_answer([lambda: time.sleep(3) or "late", lambda: "quick"], 0.1, 5) == "quick"
+    assert ai.first_answer([lambda: None, lambda: "second"], 3, 5) == "second"  # a failure starts the next one at once
+    assert time.monotonic() - began < 1
+    assert ai.first_answer([lambda: None, lambda: None], 0.1, 2) is None

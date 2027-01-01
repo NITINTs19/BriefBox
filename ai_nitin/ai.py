@@ -1,7 +1,9 @@
 """The only file that talks to an AI service. If anything fails it returns nothing and the rules carry on."""
 import json
 import os
+import queue
 import re
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -10,7 +12,7 @@ from pydantic import BaseModel, ValidationError
 
 from backend_rakesh.packs import language
 
-# The stronger model answers first. If it is busy, the lighter one answers.
+# The first speaks better, the second is faster. See ask() for how they share the work.
 MODELS = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash,gemini-3.5-flash-lite").split(",")
 BASE = "https://generativelanguage.googleapis.com/v1beta/"
 
@@ -56,21 +58,48 @@ def _post(path: str, body: dict, timeout: float):
     return None
 
 
-def ask(prompt: str, schema: dict, sound=None, models=None):
+def _try(model: str, parts: list, schema: dict):
+    """One question to one model. Returns the JSON text, or None."""
+    settings = {"responseMimeType": "application/json", "responseSchema": schema, "maxOutputTokens": 4096,
+                "thinkingConfig": {"thinkingLevel": "low" if "3.8" in model else "minimal"}}  # less thinking, faster talk
+    answer = _post(f"models/{model}:generateContent", {"contents": [{"parts": parts}], "generationConfig": settings}, 20)
+    try:
+        text = "".join(p["text"] for p in answer["candidates"][0]["content"]["parts"] if p.get("text") and not p.get("thought")) if answer else ""
+        json.loads(text or "x")
+        return text
+    except (KeyError, IndexError, TypeError, ValueError):
+        return None
+
+
+def first_answer(tasks: list, wait: float, limit: float):
+    """Starts the first task. If it has no answer after `wait` seconds, or fails, the next one starts as well.
+    The first good answer wins, so one slow or busy model does not hold up a conversation."""
+    done: queue.Queue = queue.Queue()
+    end, tasks, running = time.monotonic() + limit, list(tasks), 0
+    while True:
+        if tasks:
+            threading.Thread(target=lambda task=tasks.pop(0): done.put(task()), daemon=True).start()
+            running += 1
+        left = end - time.monotonic()
+        if left <= 0 or (not running and not tasks):
+            return None
+        try:
+            answer = done.get(timeout=min(wait, left) if tasks else left)
+        except queue.Empty:
+            continue
+        running -= 1
+        if answer:
+            return answer
+
+
+def ask(prompt: str, schema: dict, sound=None, fast: bool = False):
     """Sends one prompt, with a sound if there is one, and returns the JSON text. None if the AI is off or did not answer."""
     if not available():
         return None
     parts = [{"text": prompt}] + ([{"inlineData": {"mimeType": "audio/wav", "data": sound}}] if sound else [])
-    for model, timeout in zip(models or MODELS, (13, 11)):
-        settings = {"responseMimeType": "application/json", "responseSchema": schema, "maxOutputTokens": 4096, "thinkingConfig": {"thinkingLevel": "low" if "3.8" in model else "minimal"}}  # less thinking, faster talk
-        answer = _post(f"models/{model.strip()}:generateContent", {"contents": [{"parts": parts}], "generationConfig": settings}, timeout)
-        try:
-            found = [p["text"] for p in answer["candidates"][0]["content"]["parts"] if p.get("text") and not p.get("thought")] if answer else []
-            if found:
-                return "".join(found)
-        except (KeyError, IndexError, TypeError):
-            print("AI skipped:", model, "gave no text", flush=True)
-    return None
+    models = [m.strip() for m in MODELS]
+    order = (models[::-1] if fast else models) + models[-1:]  # the fast model gets a second chance
+    return first_answer([lambda m=m: _try(m, parts, schema) for m in order], 3.5, 24)
 
 
 def suggest(text: str):
