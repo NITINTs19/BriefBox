@@ -48,7 +48,7 @@ Team **Zero Guesswork**, Rajalakshmi Engineering College. MeetAndHack Hackathon,
 
 Each folder has its own README. The few files outside them start and publish the product: `api/index.py` tells Vercel where the API is, `run.py` starts everything on a laptop, and `build.mjs` builds the screens.
 
-## How the parts fit together
+## How the parts fit together./
 
 ```
 Browser (React)  ->  FastAPI on Vercel  ->  Neon PostgreSQL
