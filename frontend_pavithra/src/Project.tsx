@@ -2,11 +2,15 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Any, call, rupees } from "./api";
 import { Approve, Changes, Price } from "./Agree";
 import { Brief } from "./Brief";
+import { Chat } from "./Chat";
+import { Proposals } from "./Market";
 import { Points } from "./Points";
 import { Preview } from "./Preview";
 import { Questions } from "./Questions";
+import { A, go as open, Icon, Logo, useSession } from "./ui";
 
-export function Project({ address }: { address: string }) {
+export function Project({ address, guest }: { address: string; guest?: boolean }) {
+  const { user } = useSession();
   const [data, setData] = useState<Any>(null);
   const [error, setError] = useState("");
   const [note, setNote] = useState("");
@@ -45,34 +49,40 @@ export function Project({ address }: { address: string }) {
     }
   }, [address]);
 
-  if (error) return <main className="center"><h1>We could not open this project</h1><p>{error}</p><a href="/">Start a new project</a></main>;
+  if (error) return <main className="center"><h1>We could not open this project</h1><p>{error}</p><A href="/">Go to the start page</A></main>;
   if (!data) return <main className="center"><p>Opening the project</p></main>;
 
   const freelancer = data.role === "freelancer";
   const tabs = [
-    ...(freelancer ? [["points", "Message"]] : []),
+    ...(data.can_label ? [["points", "Message"]] : []),
     ...(data.screens.length ? [["preview", freelancer ? "Preview" : "Try your project"]] : []),
     ["questions", "Questions"], ["brief", "Brief"], ["price", "Price"], ["approve", "Approve"], ["changes", "Changes"],
+    ["chat", "Chat"],
   ];
+  const choosing = !guest && data.owner === "client" && !data.hired && !freelancer;
+  if (choosing) tabs.splice(tabs.findIndex(([id]) => id === "price"), 3, ["proposals", "Proposals"]);
+  const keep = async () => { try { open("/w/" + (await call("/join", { key: address })).id); } catch (e: any) { setNote(e.message); } };
   const current = tabs.some(([id]) => id === tab) ? tab : tabs[0][0];
   const go = (id: string) => { setTab(id); window.scrollTo(0, 0); };
   const { brief } = data;
 
   return (
-    <div className="project">
+    <div className={"project" + (guest ? " guest" : "")}>
       <header className="top">
-        <a className="brand" href="/">BriefBox</a>
-        <span className="who">{freelancer ? "Freelancer view" : "Client view"}</span>
+        {guest ? <A href="/" className="brand"><Logo /></A> : null}
+        <div className="who"><b>{data.title}</b><span>{freelancer ? "Freelancer view" : "Client view"}</span></div>
+        {guest && user && user.role === data.role && <button onClick={keep}>Add to my projects</button>}
         <div className="meters" aria-live="polite">
           <div><b className={brief.guess === 1 ? "good" : ""}>{brief.guess.toLocaleString("en-IN")}</b><span>possible project{brief.guess > 1 ? "s" : ""}</span></div>
           {data.quote > 0 ? <div><b>{rupees(data.quote + brief.extra)}</b><span>quotation</span></div> : <div><b>{brief.low === brief.high ? rupees(brief.low) : `${rupees(brief.low)} to ${rupees(brief.high)}`}</b><span>{brief.low === brief.high ? "estimated price" : "price range"}</span></div>}
         </div>
       </header>
       <nav className="tabs" aria-label="Project">
-        {tabs.map(([id, name]) => <button key={id} aria-current={current === id ? "page" : undefined} onClick={() => go(id)}>{name}</button>)}
+        {tabs.map(([id, name]) => <button key={id} className={"tab-" + id} aria-current={current === id ? "page" : undefined} onClick={() => go(id)}>{id === "chat" && <Icon name="chat" />}{name}</button>)}
       </nav>
       {!data.saved && <p className="warn">This copy of BriefBox has no permanent storage yet. Projects may disappear.</p>}
       {note && <p className="error" role="alert">{note} <button className="link" onClick={() => setNote("")}>Close</button></p>}
+      <div className={"work" + (current === "chat" ? " chatting" : "")}>
       <main className="page">
         {current === "points" && <Points data={data} act={act} go={go} />}
         {current === "preview" && <Preview data={data} act={act} go={go} />}
@@ -81,7 +91,10 @@ export function Project({ address }: { address: string }) {
         {current === "price" && <Price data={data} act={act} go={go} />}
         {current === "approve" && <Approve data={data} act={act} go={go} />}
         {current === "changes" && <Changes data={data} act={act} go={go} />}
+        {current === "proposals" && <Proposals data={data} refresh={load} />}
       </main>
+      <Chat data={data} act={act} address={address} />
+      </div>
     </div>
   );
 }

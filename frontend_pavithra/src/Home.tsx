@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { call } from "./api";
+import { A, go, Logo } from "./ui";
 
 const SAMPLES = [
   ["Clothing store", "I want to build an online clothing store."],
@@ -18,7 +19,7 @@ export function Home() {
     setError("");
     try {
       const made = await call("/projects", { text });
-      location.href = "/p/" + made.key;
+      go("/p/" + made.key);
     } catch (e: any) {
       setError(e.message);
       setBusy(false);
@@ -27,7 +28,7 @@ export function Home() {
 
   return (
     <div className="home">
-      <header className="top"><b className="brand">BriefBox</b></header>
+      <header className="top"><A href="/" className="brand"><Logo /></A></header>
       <main>
         <h1>One message can mean thousands of different projects.</h1>
         <p className="lead">Paste what your client sent. BriefBox shows what is clear, what is not, and lets the client decide the rest before anyone starts work.</p>

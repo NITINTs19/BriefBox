@@ -35,7 +35,7 @@ export function Brief({ data, act, go }: Any) {
       <section className="no-print"><h2>Questions for the client</h2>
         {brief.questions.length ? <><ol>{brief.questions.map((q: string) => <li key={q}>{q}</li>)}</ol>{brief.more_questions > 0 && <p className="small">{brief.more_questions} more will appear after these are answered.</p>}<Copy text={message}>Copy as a message</Copy></> : <p>Nothing left to ask.</p>}
       </section>
-      <p className="no-print"><button className="main" onClick={() => go("price")}>Go to the price</button></p>
+      <p className="no-print">{data.owner === "client" && !data.hired ? <button className="main" onClick={() => go("proposals")}>Go to proposals</button> : <button className="main" onClick={() => go("price")}>Go to the price</button>}</p>
     </div>
   );
 }

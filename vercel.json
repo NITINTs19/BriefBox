@@ -6,7 +6,7 @@
   "functions": { "api/index.py": { "maxDuration": 30, "includeFiles": "{ai_nitin,backend_rakesh,content_sasikala}/**" } },
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/index" },
-    { "source": "/(p|c)/(.*)", "destination": "/index.html" }
+    { "source": "/((?!api/|assets/).*)", "destination": "/index.html" }
   ],
   "headers": [{ "source": "/(.*)", "headers": [
     { "key": "X-Content-Type-Options", "value": "nosniff" }, { "key": "X-Frame-Options", "value": "DENY" }, { "key": "Referrer-Policy", "value": "no-referrer" },

@@ -18,6 +18,8 @@ Each member changes only their own folder. If a change needs another folder, say
 - AI results are checked against the message before saving (`verified()` in `ai_nitin/analysis.py`).
 - The brief is always built from saved points and answers, never written by AI.
 - Approval is a separate click by each side.
+- Check the role on the server for every new request, with `need()` in `backend_rakesh/accounts.py`. Hiding a button is not enough.
+- The chat assistant only suggests. A person presses a button to save.
 - Never send the freelancer's lowest price to the client.
 - Never put API keys or database addresses in code. Use `.env`, which Git ignores.
 - No fake features. If something does not work, write it in `content_sasikala/docs/LIMITS.md`.

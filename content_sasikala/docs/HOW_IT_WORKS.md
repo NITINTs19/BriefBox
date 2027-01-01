@@ -16,6 +16,13 @@ client's message
 - **Guess count** multiplies the choices still open. The tests compare it with a list of every possible project.
 - **Approval** is a separate click by each side, tied to a code made from the exact brief and price. If anything changes, both must approve again.
 
+## Accounts, proposals and chat
+
+- `backend_rakesh/accounts.py`: sign-up, sign-in, sessions and roles. `need(user, "client")` stops a request from the wrong role.
+- `backend_rakesh/market.py`: posting, proposals, hiring, chat and the sample accounts.
+- `ai_nitin/assistant.py`: the chat assistant. `_checked()` keeps a suggested answer only if the question is open, the option exists, the person really said the words, and there was no doubt. If the AI is off, simple rules ask the next question.
+- `ai_nitin/voice/speech.ts`: listening and reading aloud in the browser.
+
 ## Add a new project type
 
 Copy a file in `content_sasikala/questions/`, change the screens and questions, and add its name to `PACK_IDS` in `backend_rakesh/packs.py`. `other` must stay last. Then run the tests.

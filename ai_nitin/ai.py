@@ -40,6 +40,24 @@ def hide_private(text: str) -> str:
     return re.sub(r"(?<!\d)(\+?\d[\d\s-]{8,}\d)(?!\d)", hide, text)
 
 
+def ask(prompt: str, schema: dict):
+    """Sends one prompt and returns the JSON text, or None if the AI is off or did not answer."""
+    if not available():
+        return None
+    body = {"contents": [{"parts": [{"text": prompt}]}],
+            "generationConfig": {"responseMimeType": "application/json", "responseSchema": schema, "maxOutputTokens": 4096}}
+    request = urllib.request.Request(URL.format(MODEL), json.dumps(body).encode(),
+                                     {"Content-Type": "application/json", "x-goog-api-key": os.environ["GEMINI_API_KEY"]})
+    try:
+        with urllib.request.urlopen(request, timeout=20) as response:
+            return json.load(response)["candidates"][0]["content"]["parts"][0]["text"]
+    except urllib.error.HTTPError as error:  # the reason from Google, for example a wrong key or a used up limit
+        print("AI skipped: HTTP", error.code, error.read(300).decode("utf-8", "replace").replace("\n", " "), flush=True)
+    except (OSError, KeyError, IndexError, TypeError, ValueError) as error:
+        print("AI skipped:", type(error).__name__, flush=True)  # never log the message itself
+    return None
+
+
 def suggest(text: str):
     """Returns a list of suggestions, or None if the AI is off or did not answer."""
     if not available():
@@ -56,19 +74,8 @@ def suggest(text: str):
         "quote (the exact words copied from the message, not translated), certain (false if the client is unsure). "
         "Read to the end of the message. Do not add anything the client did not write.\n"
         f"<message>{hide_private(text)}</message>")
-    body = {"contents": [{"parts": [{"text": prompt}]}],
-            "generationConfig": {"responseMimeType": "application/json", "responseSchema": SCHEMA, "maxOutputTokens": 4096}}
-    request = urllib.request.Request(URL.format(MODEL), json.dumps(body).encode(),
-                                     {"Content-Type": "application/json", "x-goog-api-key": os.environ["GEMINI_API_KEY"]})
+    raw = ask(prompt, SCHEMA)
     try:
-        with urllib.request.urlopen(request, timeout=20) as response:
-            reply = json.load(response)
-        parsed = Reply.model_validate_json(reply["candidates"][0]["content"]["parts"][0]["text"])
-        print("AI answered:", len(parsed.points), "points", flush=True)
-        return [p.model_dump() for p in parsed.points[:30]]
-    except urllib.error.HTTPError as error:  # the reason from Google, for example a wrong key or a used up limit
-        print("AI skipped: HTTP", error.code, error.read(300).decode("utf-8", "replace").replace("\n", " "), flush=True)
-        return None
-    except (OSError, ValidationError, KeyError, IndexError, ValueError) as error:
-        print("AI skipped:", type(error).__name__, flush=True)  # never log the message itself
+        return [p.model_dump() for p in Reply.model_validate_json(raw).points[:30]] if raw else None
+    except ValidationError:
         return None

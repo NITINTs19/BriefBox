@@ -38,7 +38,8 @@ def _log(p, role, text):
     p["log"] = p["log"][-200:]
 
 
-def create(body: dict) -> dict:
+def build_project(body: dict, owner: str = "freelancer") -> dict:
+    """Reads the message and makes a project. It is not saved yet."""
     text = _text(body.get("text"), MAX_REQUEST, "The request")
     if len(text) < 5:
         raise Problem("Please paste the full request.")
@@ -46,11 +47,17 @@ def create(body: dict) -> dict:
     suggestions = ai.suggest(text)
     found = analysis.verified(text, suggestions or [])
     p = {"id": secrets.token_hex(8), "keys": {"freelancer": "f" + secrets.token_urlsafe(18), "client": "c" + secrets.token_urlsafe(18)},
+         "owner": owner, "hired": False, "title": str(body.get("title") or "").strip()[:90],
          "text": text, "pack": result["pack"], "item": result["item"], "used_ai": suggestions is not None,
          "points": analysis.merge(result["points"], found), "answers": {}, "later": [], "edits": {}, "prices": {},
          "quote": 0, "minimum": 0, "ask": None, "approvals": {}, "versions": [], "changes": [], "log": []}
     p["answers"] = rules.clean(pack(p["pack"]), analysis.settled_decisions(text, pack(p["pack"])))
-    _log(p, "freelancer", "Request added")
+    _log(p, owner, "Request added")
+    return p
+
+
+def create(body: dict) -> dict:
+    p = build_project(body)
     store.add(p)
     return {"key": p["keys"]["freelancer"], "client_key": p["keys"]["client"]}
 
@@ -73,10 +80,17 @@ def view(p: dict, role: str) -> dict:
            "quote": p["quote"], "ask": p["ask"], "base_price": p["prices"].get("base", chosen["base_price"]),
            "approved": {who: p["approvals"].get(who) == result["fingerprint"] for who in ("freelancer", "client")},
            "versions": p["versions"], "intact": seals_ok(p["versions"]), "changes": p["changes"], "log": p["log"][-30:], "saved": store.is_permanent()}
+    out.update(id=p["id"], title=p.get("title") or chosen["name"], owner=p.get("owner", "freelancer"), hired=p.get("hired", False),
+               can_label=role == "freelancer" or _alone(p))
     if role == "freelancer":
         out["minimum"] = p["minimum"]
         out["client_key"] = p["keys"]["client"]
     return out
+
+
+def _alone(p: dict) -> bool:
+    """A client who posted a project may correct the labels until a freelancer joins."""
+    return p.get("owner") == "client" and not p.get("hired")
 
 
 def _seal(previous: str, text: str) -> str:
@@ -313,30 +327,35 @@ ACTIONS = {"answer": (_answer, BOTH), "clarify": (_clarify, BOTH), "edit": (_edi
            "new_link": (_new_link, FREELANCER), "ask": (_ask, CLIENT), "change": (_change, CLIENT), "agree": (_agree, CLIENT)}
 
 
-def _load(key):
-    found = store.find(key) if isinstance(key, str) and 10 < len(key) < 64 else None
+def _load(key, user=None):
+    """key is a private link, or a project id when the person is signed in and belongs to the project."""
+    found = None
+    if isinstance(key, str) and len(key) == 16:
+        found = store.find_for_user(key, user["id"]) if user else None
+    elif isinstance(key, str) and 16 < len(key) < 64:
+        found = store.find(key)
     if not found:
         raise Problem("This project was not found. The link may have been replaced or deleted.", 404)
     return found
 
 
-def read(key: str) -> dict:
-    p, role, _ = _load(key)
+def read(key: str, user: dict = None) -> dict:
+    p, role, _ = _load(key, user)
     return view(p, role)
 
 
-def act(key: str, body: dict) -> dict:
+def act(key: str, body: dict, user: dict = None) -> dict:
     for _ in range(3):  # if the other person saved first, read again and retry
-        p, role, revision = _load(key)
+        p, role, revision = _load(key, user)
         if body.get("action") == "delete":
-            if role != "freelancer":
-                raise Problem("Only the freelancer can delete the project.", 403)
+            if role != p.get("owner", "freelancer"):
+                raise Problem("Only the person who started the project can delete it.", 403)
             store.remove(p["id"])
             return {"deleted": True}
         handler, allowed = ACTIONS.get(body.get("action"), (None, ()))
         if not handler:
             raise Problem("Unknown action.")
-        if role not in allowed:
+        if role not in allowed and not (role == "client" and body["action"] in ("point", "type") and _alone(p)):
             raise Problem("You cannot do this with your link.", 403)
         handler(p, role, body)
         if store.save(p, revision):

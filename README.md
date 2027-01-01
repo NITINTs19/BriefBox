@@ -1,10 +1,18 @@
 # BriefBox
 
-Turns a vague project request into a clear brief that both the client and the freelancer approve, before anyone starts work.
+A freelancing platform where a short message becomes a clear brief. The client decides the missing points, the freelancer prices the real work, and both approve the same version before anyone starts.
 
 Built by team **Zero Guesswork**, Rajalakshmi Engineering College, for the MeetAndHack Hackathon.
 
-## What it does
+## The platform
+
+- **Separate client and freelancer accounts.** Each role has its own sign-in page, menu and permissions. The server checks the role on every request.
+- **Clients** post a project, decide open points, open it for proposals, compare them and choose a freelancer.
+- **Freelancers** find projects with a brief, send a price, number of days and message, and show earlier work on a profile.
+- **Chat with text and voice.** Both sides and an AI assistant share one chat. The assistant turns "I want UPI only" into a suggested answer. Nothing is saved until a person presses the button.
+- **Try it without signing up.** "Try as a client" and "Try as a freelancer" open sample accounts, and you can switch sides. A single brief can also be made without an account at `/try`.
+
+## What happens inside a project
 
 1. **Reads one pasted message.** Each point is Confirmed, Unclear, Not included or Already in place, with the client's own words as proof.
 2. **Lets the client try the project** in a clickable preview. A yellow box means nobody has decided this yet. Previews: online clothing store, online ordering, business website.
@@ -18,9 +26,9 @@ Built by team **Zero Guesswork**, Rajalakshmi Engineering College, for the MeetA
 
 | Folder | Team member | What is inside |
 |---|---|---|
-| `ai_nitin/` | Nitin T S (team leader) | AI connection, request analysis, checking of quoted words, change check, voice answers |
-| `backend_rakesh/` | Rakesh B | Database, API, rules between questions, guess count, price range, brief |
-| `frontend_pavithra/` | Pavithra S | Request page, preview screens, brief and checklist pages |
+| `ai_nitin/` | Nitin T S (team leader) | AI connection, request analysis, checking of quoted words, chat assistant, change check, voice |
+| `backend_rakesh/` | Rakesh B | Database, API, accounts and roles, proposals, rules between questions, guess count, price range, brief |
+| `frontend_pavithra/` | Pavithra S | Start page, sign-in, project lists, chat, preview screens, brief and checklist pages |
 | `content_sasikala/` | Sasikala D B | Questions and options, sample requests, tests, documentation |
 
 `api/index.py` is three lines that tell Vercel where the API is. `run.py` starts everything on a laptop.

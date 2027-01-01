@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Any, copy } from "./api";
+import { go as open } from "./ui";
 
 export const NAMES: Any = { confirmed: "Confirmed", unclear: "Unclear", excluded: "Not included", context: "Already in place" };
 
@@ -20,7 +21,7 @@ export function Points({ data, act, go }: Any) {
   const missing = data.decisions.filter((d: Any) => d.state !== "skipped" && !d.answer);
   const link = `${location.origin}/c/${data.client_key}`;
   const change = async () => { if (confirm("The old client link will stop working. Continue?")) await act("new_link"); };
-  const remove = async () => { if (confirm("Delete this project and everything in it? This cannot be undone.") && await act("delete")) location.href = "/"; };
+  const remove = async () => { if (confirm("Delete this project and everything in it? This cannot be undone.") && await act("delete")) open("/"); };
 
   return (
     <div className="two">
@@ -33,7 +34,7 @@ export function Points({ data, act, go }: Any) {
             {data.packs.map((p: Any) => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>
         </label>
-        <div className="share">
+        {data.role === "client" ? <p><button className="main" onClick={() => go("preview")}>Try your project</button> <button className="link" onClick={remove}>Delete project</button></p> : data.owner === "client" ? null : <div className="share">
           <h3>Send this link to your client</h3>
           <p>They decide the missing points on their phone. You will see each answer here.</p>
           <input readOnly value={link} aria-label="Client link" onFocus={(e) => e.target.select()} />
@@ -42,7 +43,7 @@ export function Points({ data, act, go }: Any) {
             <a className="button" target="_blank" rel="noreferrer" href={link}>Open as client</a>
           </div>
           <p className="small">Keep this page’s own address private. It is your freelancer link. <button className="link" onClick={change}>Replace client link</button> <button className="link" onClick={remove}>Delete project</button></p>
-        </div>
+        </div>}
       </section>
       <section>
         <h2>What it says</h2>
@@ -60,12 +61,12 @@ export function Points({ data, act, go }: Any) {
           ))}
         </ul>
         <form className="row" onSubmit={async (e) => { e.preventDefault(); if (await act("point", { add })) setAdd(""); }}>
-          <input value={add} maxLength={300} onChange={(e) => setAdd(e.target.value)} placeholder="Add something you both know" aria-label="Add a point" />
+          <input value={add} maxLength={300} onChange={(e) => setAdd(e.target.value)} placeholder={data.role === "client" ? "Add something you need" : "Add something you both know"} aria-label="Add a point" />
           <button disabled={!add.trim()}>Add</button>
         </form>
         <h2>Missing decisions ({missing.length})</h2>
         {missing.length ? <ul className="missing">{missing.map((d: Any) => <li key={d.id}>{d.short}</li>)}</ul> : <p>Everything on our list has been decided.</p>}
-        <button className="main" onClick={() => go(data.screens.length ? "preview" : "questions")}>See how the client decides these</button>
+        <button className="main" onClick={() => go(data.screens.length ? "preview" : "questions")}>{data.role === "client" ? "Decide these" : "See how the client decides these"}</button>
       </section>
     </div>
   );
