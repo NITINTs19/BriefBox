@@ -1,7 +1,7 @@
 # Known limits
 
 - Previews cover online clothing stores, online ordering and business websites. Other projects get questions, a brief and a price without a preview.
-- The rules understand English. With AI turned on, mixed Tamil and English may be read better, but we have not measured this.
+- The rules understand English. They also know a few common Tamil and Hindi words for "no" and "maybe". AI can read more of a mixed message, but we have not measured how well.
 - The guess count covers the decisions on our list, not everything that could ever be unclear.
 - Voice answers need a browser with speech recognition. Tamil and Hindi answers are saved as spoken and are not matched to an option.
 - The seal shows if a saved version was edited. It is not a legal signature.

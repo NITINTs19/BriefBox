@@ -43,9 +43,10 @@ def create(body: dict) -> dict:
     if len(text) < 5:
         raise Problem("Please paste the full request.")
     result = analysis.analyse(text)
-    found = analysis.verified(text, ai.suggest(text))
+    suggestions = ai.suggest(text)
+    found = analysis.verified(text, suggestions or [])
     p = {"id": secrets.token_hex(8), "keys": {"freelancer": "f" + secrets.token_urlsafe(18), "client": "c" + secrets.token_urlsafe(18)},
-         "text": text, "pack": result["pack"], "item": result["item"], "used_ai": bool(found),
+         "text": text, "pack": result["pack"], "item": result["item"], "used_ai": suggestions is not None,
          "points": analysis.merge(result["points"], found), "answers": {}, "later": [], "edits": {}, "prices": {},
          "quote": 0, "minimum": 0, "ask": None, "approvals": {}, "versions": [], "changes": [], "log": []}
     p["answers"] = rules.clean(pack(p["pack"]), analysis.settled_decisions(text, pack(p["pack"])))

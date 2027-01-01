@@ -2,6 +2,7 @@
 import json
 import os
 import re
+import urllib.error
 import urllib.request
 
 from pydantic import BaseModel, ValidationError
@@ -39,9 +40,10 @@ def hide_private(text: str) -> str:
     return re.sub(r"(?<!\d)(\+?\d[\d\s-]{8,}\d)(?!\d)", hide, text)
 
 
-def suggest(text: str) -> list:
+def suggest(text: str):
+    """Returns a list of suggestions, or None if the AI is off or did not answer."""
     if not available():
-        return []
+        return None
     names = "; ".join(f"{f[0]} = {f[1]}" for f in language()["features"])
     prompt = (
         "Find what a client asks for in the message between the <message> tags. The message may mix English with Tamil or Hindi. "
@@ -52,14 +54,18 @@ def suggest(text: str) -> list:
         "Do not add anything the client did not write.\n"
         f"<message>{hide_private(text)}</message>")
     body = {"contents": [{"parts": [{"text": prompt}]}],
-            "generationConfig": {"responseMimeType": "application/json", "responseSchema": SCHEMA, "maxOutputTokens": 2048}}
+            "generationConfig": {"responseMimeType": "application/json", "responseSchema": SCHEMA, "maxOutputTokens": 4096}}
     request = urllib.request.Request(URL.format(MODEL), json.dumps(body).encode(),
                                      {"Content-Type": "application/json", "x-goog-api-key": os.environ["GEMINI_API_KEY"]})
     try:
-        with urllib.request.urlopen(request, timeout=12) as response:
+        with urllib.request.urlopen(request, timeout=20) as response:
             reply = json.load(response)
         parsed = Reply.model_validate_json(reply["candidates"][0]["content"]["parts"][0]["text"])
+        print("AI answered:", len(parsed.points), "points", flush=True)
         return [p.model_dump() for p in parsed.points[:30]]
+    except urllib.error.HTTPError as error:  # the reason from Google, for example a wrong key or a used up limit
+        print("AI skipped: HTTP", error.code, error.read(300).decode("utf-8", "replace").replace("\n", " "), flush=True)
+        return None
     except (OSError, ValidationError, KeyError, IndexError, ValueError) as error:
-        print("AI skipped:", type(error).__name__)  # never log the message itself
-        return []
+        print("AI skipped:", type(error).__name__, flush=True)  # never log the message itself
+        return None

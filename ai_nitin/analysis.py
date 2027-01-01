@@ -8,8 +8,11 @@ import re
 from backend_rakesh.packs import PACK_IDS, language, pack
 
 DOUBT = re.compile(r"\b(may ?be|might|perhaps|possibly|probably|not sure|if possible|if (we|i) can|later|in (the )?future|"
-                   r"some ?day|think(ing)? (about|of)|consider(ing)?|would be nice|nice to have|optional(ly)?|eventually|or something)\b", re.I)
+                   r"some ?day|think(ing)? (about|of)|consider(ing)?|would be nice|nice to have|optional(ly)?|eventually|or something|"
+                   r"oruvela|appuram|apparam|pinnadi|shayad|baad me(in)?)\b", re.I)
 REFUSAL = re.compile(r"\b(no|not|don'?t|do not|doesn'?t|does not|without|never|skip|avoid|exclude|won'?t)\b", re.I)
+# Tamil and Hindi put the refusal after the word: "login vendam", "payment nahi chahiye".
+REFUSAL_AFTER = re.compile(r"^(\W+\w+)?\W+(vendaa?m?|venaam|illai?|illaa?ma(l|a)?|nahi+n?|nako)\b", re.I)
 NOT_A_REFUSAL = re.compile(r"\b(don'?t forget|do not forget|not only|not just|no problem|no issue|why not)\b", re.I)
 ALREADY = re.compile(r"\b(already|currently|right now|at present|at the moment|existing)\b|\btake orders (on|through|via|by)\b", re.I)
 REQUEST_QUESTION = re.compile(r"^\W*(\w+\W+){0,3}?(can|could|would|will) (you|u)\b", re.I)
@@ -43,13 +46,15 @@ def clauses(text: str) -> list:
     return found
 
 
-def judge(clause: str, sentence: str, at: int = 0) -> str:
-    """Decides what the client meant by a clause: confirmed, unclear, excluded or context."""
+def judge(clause: str, sentence: str, at: int = 0, end: int = 0) -> str:
+    """Decides what the client meant by the words from `at` to `end`: confirmed, unclear, excluded or context."""
     asks = sentence.rstrip().endswith("?") and not REQUEST_QUESTION.search(sentence)
     if DOUBT.search(clause) or asks:
         return "unclear"
     refusal = REFUSAL.search(clause)
     if refusal and not NOT_A_REFUSAL.search(clause) and refusal.start() <= at:
+        return "excluded"
+    if REFUSAL_AFTER.search(clause[max(at, end):]):
         return "excluded"
     if ALREADY.search(clause):
         return "context"
@@ -98,7 +103,7 @@ def analyse(text: str) -> dict:
             match = re.search(pattern, clause, re.I)
             if not match:
                 continue
-            status = judge(clause, sentence, match.start())
+            status = judge(clause, sentence, match.start(), match.end())
             quote = clause if status in ("unclear", "excluded") else match.group()
             question = f"Do you want this in the first version: {label.lower()}?" if status == "unclear" else ""
             add(_point(fid, label, status, kind, quote, start + (0 if quote == clause else match.start()), question))
@@ -115,7 +120,7 @@ def analyse(text: str) -> dict:
         for pattern, pid, label in ((CLIENT_GIVES, "client_gives", "Client provides"), (BUILDER_GIVES, "builder_gives", "Freelancer provides")):
             match = pattern.search(clause)
             if match:
-                add(_point(pid, label, judge(clause, sentence, match.start()), "responsibility", match.group().strip(), start + match.start(),
+                add(_point(pid, label, judge(clause, sentence, match.start(), match.end()), "responsibility", match.group().strip(), start + match.start(),
                            "Please confirm who provides this."))
 
     if "deadline" in points and points["deadline"]["status"] == "confirmed":
@@ -168,7 +173,7 @@ def settled_decisions(text: str, chosen: dict) -> dict:
             for clause, start, sentence in clauses(text):
                 match = re.search(option["says"], clause, re.I)
                 own_no = match and match.group().lower().startswith("no ")
-                if match and (own_no or judge(clause, sentence, match.start()) == "confirmed"):
+                if match and (own_no or judge(clause, sentence, match.start(), match.end()) == "confirmed"):
                     found[decision["id"]] = {"option": option["id"], "quote": match.group(), "from": "message"}
     return found
 
@@ -184,7 +189,7 @@ def verified(text: str, suggestions: list) -> list:
             continue
         for clause, start, sentence in clauses(text):
             if start <= at < start + len(clause) + 1:
-                status = judge(clause, sentence, at - start)
+                status = judge(clause, sentence, at - start, at - start + len(quote.split()[0]))
                 break
         else:
             status = "unclear"

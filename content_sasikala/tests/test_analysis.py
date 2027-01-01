@@ -90,3 +90,21 @@ def test_private_details_are_hidden_before_the_ai():
     text = "Call me on +91 98765 43210 or mail anu@example.com about 5 pages"
     hidden = ai.hide_private(text)
     assert "98765" not in hidden and "anu@" not in hidden and "5 pages" in hidden and len(hidden) == len(text)
+
+
+@pytest.mark.parametrize("text", ["Login vendam.", "website la login vendam", "login page vendaam", "login nahi chahiye", "Website venum, login vendam, payment venum"])
+def test_tamil_and_hindi_refusals(text):
+    assert labels("Oru website venum. " + text)["login"] == "excluded"
+    assert labels("Oru website venum. " + text)["website"] == "confirmed"
+
+
+def test_tamil_refusal_only_covers_its_own_word():
+    found = labels("Website venum, login vendam, online payment venum")
+    assert found["login"] == "excluded" and found["payment"] == "confirmed"
+    assert labels("Website venum. Oruvela online payment.")["payment"] == "unclear"
+
+
+def test_ai_cannot_confirm_a_tamil_refusal():
+    text = "Website venum. Login vendam."
+    for quote in ("Login", "Login vendam"):
+        assert analysis.verified(text, [{"feature": "login", "label": "", "quote": quote, "certain": True}])[0]["status"] == "excluded"

@@ -46,7 +46,7 @@ export function Points({ data, act, go }: Any) {
       </section>
       <section>
         <h2>What it says</h2>
-        <p>Check each label. Your correction always wins.</p>
+        <p>Check each label. Your correction always wins. {data.used_ai ? "Read by our rules and by AI." : "Read by our rules only."}</p>
         {!data.points.length && <p>The message does not name anything we can label yet. Add a point below, or let the client answer the questions.</p>}
         <ul className="points">
           {data.points.map((p: Any) => (
