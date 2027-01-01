@@ -65,7 +65,7 @@ export function Project({ address }: { address: string }) {
         <span className="who">{freelancer ? "Freelancer view" : "Client view"}</span>
         <div className="meters" aria-live="polite">
           <div><b className={brief.guess === 1 ? "good" : ""}>{brief.guess.toLocaleString("en-IN")}</b><span>possible project{brief.guess > 1 ? "s" : ""}</span></div>
-          <div><b>{brief.low === brief.high ? rupees(brief.low) : `${rupees(brief.low)} to ${rupees(brief.high)}`}</b><span>{brief.low === brief.high ? "estimated price" : "price range"}</span></div>
+          {data.quote > 0 ? <div><b>{rupees(data.quote + brief.extra)}</b><span>quotation</span></div> : <div><b>{brief.low === brief.high ? rupees(brief.low) : `${rupees(brief.low)} to ${rupees(brief.high)}`}</b><span>{brief.low === brief.high ? "estimated price" : "price range"}</span></div>}
         </div>
       </header>
       <nav className="tabs" aria-label="Project">

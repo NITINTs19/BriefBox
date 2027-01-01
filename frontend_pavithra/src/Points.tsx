@@ -51,7 +51,7 @@ export function Points({ data, act, go }: Any) {
         <ul className="points">
           {data.points.map((p: Any) => (
             <li key={p.id}>
-              <div><b>{p.label}</b><span className="small">{p.quote ? `“${p.quote}”` : "added by you"}{p.by === "ai" ? ", found by AI" : ""}</span></div>
+              <div><b>{p.label}</b><span className="small">{p.quote ? `“${p.quote}”` : p.answer ? "explained by client" : "added by you"}{p.by === "ai" ? ", found by AI" : ""}</span></div>
               <select className={p.status} aria-label={`Label for ${p.label}`} value={p.status} onChange={(e) => act("point", { id: p.id, status: e.target.value })}>
                 {Object.keys(NAMES).map((s) => <option key={s} value={s}>{NAMES[s]}</option>)}
               </select>
