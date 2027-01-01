@@ -72,7 +72,7 @@ python run.py
 
 Open http://localhost:8000. Run the 182 tests with `python -m pytest`.
 
-# Put it online
+## Put it online
 
 1. Import this repository in Vercel. `vercel.json` has the settings, so change nothing.
 2. In the Vercel project open **Storage**, add **Neon Postgres** and connect it. This sets `DATABASE_URL`.
