@@ -183,7 +183,7 @@ def verified(text: str, suggestions: list) -> list:
     names = {f[0]: (f[1], f[3]) for f in language()["features"]}
     kept = []
     for item in suggestions:
-        quote = (item.get("quote") or "").strip()
+        quote = (item.get("quote") or "").strip(" \n\t.,;:\"'“”")
         at = text.lower().find(quote.lower()) if len(quote) >= 3 else -1
         if at < 0:
             continue
