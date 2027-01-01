@@ -65,7 +65,7 @@ def test_only_messages_from_the_chat_are_read_aloud(shop, monkeypatch):
 def test_tanglish_reply_is_shown_in_english_letters_and_read_in_tamil(shop, monkeypatch):
     client, pid = shop
     answer = '{"reply": "Sari, size-um colour-um rendume.", "speech": "சரி, size-உம் colour-உம் ரெண்டுமே.", "answers": [], "ask": "cart"}'
-    monkeypatch.setattr(ai, "ask", lambda *a: answer)
+    monkeypatch.setattr(ai, "ask", lambda *a, **k: answer)
     got = market.say(pid, client, {"text": "rendume venum", "ai": True, "language": "ta-Latn"})["messages"][-1]
     assert got["text"].startswith("Sari") and got["speech"].startswith("சரி") and got["language"] == "ta-Latn"
 
@@ -74,7 +74,7 @@ def test_tamil_answer_is_matched_even_when_commas_differ(shop, monkeypatch):
     client, pid = shop
     d = next(d for d in service.read(pid, client)["decisions"] if d["id"] == "options")
     option = d["options"][0]["id"]
-    monkeypatch.setattr(ai, "ask", lambda *a: '{"reply": "சரி.", "speech": "", "ask": "", "answers": [{"decision": "options", "option": "%s", "quote": "size-உம் colour-உம் வேணும்"}]}' % option)
+    monkeypatch.setattr(ai, "ask", lambda *a, **k: '{"reply": "சரி.", "speech": "", "ask": "", "answers": [{"decision": "options", "option": "%s", "quote": "size-உம் colour-உம் வேணும்"}]}' % option)
     got = market.say(pid, client, {"text": "ஆமா, size-உம், colour-உம் வேணும்.", "ai": True, "language": "ta-IN"})["messages"][-1]
     assert [s["option"] for s in got["suggestions"]] == [option]
 
@@ -113,3 +113,23 @@ def test_a_slow_or_failing_model_does_not_hold_up_the_talk():
     assert ai.first_answer([lambda: None, lambda: "second"], 3, 5) == "second"  # a failure starts the next one at once
     assert time.monotonic() - began < 1
     assert ai.first_answer([lambda: None, lambda: None], 0.1, 2) is None
+
+
+@pytest.mark.parametrize("text, quote", [
+    ("size-உம் colour-உம் customer choose பண்ணனும் ஆனா payment பத்தி எனக்கு இன்னும் தெரியல.", "size-உம் colour-உம்"),
+    ("customer ko size aur colour dono choose karne ka option dena aur payment abhi pakka nahi hai", "dono choose karne ka option dena"),
+    ("Size and colour both but payment maybe later", "Size and colour both")])
+def test_doubt_about_one_thing_does_not_block_another(text, quote):
+    assert not assistant._doubtful(text, quote)
+    assert assistant._doubtful(text, "payment")
+
+
+def test_a_reply_that_repeats_the_question_is_tried_again(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test")
+    monkeypatch.setattr(ai, "_busy", {"until": 0.0})
+    asked = []
+    again, better = '{"ask": "cart", "answers": [{"decision": "cart"}]}', '{"ask": "pay", "answers": [{"decision": "cart"}]}'
+    monkeypatch.setattr(ai, "_try", lambda model, parts, schema: asked.append(model) or (again if len(asked) == 1 else better))
+    assert ai.ask("x", {}, good=assistant._goes_on) == better
+    monkeypatch.setattr(ai, "_try", lambda *a: again)
+    assert ai.ask("x", {}, good=assistant._goes_on) == again  # better than no answer

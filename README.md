@@ -18,7 +18,7 @@ Built by team **Zero Guesswork**, Rajalakshmi Engineering College, for the MeetA
 2. **Lets the client try the project** in a clickable preview. A yellow box means nobody has decided this yet. Previews: online clothing store, online ordering, business website.
 3. **Counts the guesses.** The top of the page shows how many different projects the message can still mean, and the price range. Both get smaller with every answer.
 4. **Writes the brief, checklist and questions.** Open points are Missing, Unclear or Pending (answer later).
-5. **Voice answers.** Questions are read aloud. The client speaks, checks the text and saves it.
+5. **Voice answers.** The client speaks in English, Tamil, Hindi or a mix of them. The AI hears the sound itself, answers in a natural voice and suggests the answers. The client can also tap an option.
 6. **Price and approval.** The freelancer's lowest price stays private. Both sides approve the same version.
 7. **Change check.** A later request is compared with the approved brief and marked minor or major, with a reason.
 

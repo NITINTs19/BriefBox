@@ -21,7 +21,10 @@ client's message
 - `backend_rakesh/accounts.py`: sign-up, sign-in, sessions and roles. `need(user, "client")` stops a request from the wrong role.
 - `backend_rakesh/market.py`: posting, proposals, hiring, chat and the sample accounts.
 - `ai_nitin/assistant.py`: the chat assistant. `_checked()` keeps a suggested answer only if the question is open, the option exists, the person really said the words, and there was no doubt. If the AI is off, simple rules ask the next question.
-- `ai_nitin/voice/speech.ts`: listening and reading aloud in the browser.
+- `ai_nitin/languages.py`: how the assistant should sound in English, Tamil, Tanglish, Hindi and Hinglish.
+- `ai_nitin/sound.py`: sends a recording to the AI to be written down, and turns a reply into a natural voice.
+- `ai_nitin/voice/ear.ts`: records, finds the pauses and plays the voice. `Mic.tsx` asks for permission.
+- `ai_nitin/voice/speech.ts`: the browser's own speech, used only as a backup.
 
 ## Add a new project type
 

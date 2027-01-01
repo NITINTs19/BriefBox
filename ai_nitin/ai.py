@@ -92,14 +92,29 @@ def first_answer(tasks: list, wait: float, limit: float):
             return answer
 
 
-def ask(prompt: str, schema: dict, sound=None, fast: bool = False):
+def ask(prompt: str, schema: dict, sound=None, fast: bool = False, good=None):
     """Sends one prompt, with a sound if there is one, and returns the JSON text. None if the AI is off or did not answer."""
     if not available():
         return None
     parts = [{"text": prompt}] + ([{"inlineData": {"mimeType": "audio/wav", "data": sound}}] if sound else [])
-    models = [m.strip() for m in MODELS]
-    order = (models[::-1] if fast else models) + models[-1:]  # the fast model gets a second chance
-    return first_answer([lambda m=m: _try(m, parts, schema) for m in order], 3.5, 24)
+    best, quick = MODELS[0].strip(), MODELS[-1].strip()
+    spare = []  # answers that are usable, but not good
+
+    def task(model):
+        text = _try(model, parts, schema)
+        if model == best:
+            _busy["until"] = 0 if text else time.monotonic() + 300
+        if text and good and not good(text):
+            spare.append(text)
+            return None
+        return text
+
+    order = [quick, best, quick] if fast else [best, quick, quick]
+    wait = 0.2 if not fast and _busy["until"] > time.monotonic() else 2.5  # the better model was busy just now, so start both
+    return first_answer([lambda m=m: task(m) for m in order], wait, 24) or (spare[0] if spare else None)
+
+
+_busy = {"until": 0.0}
 
 
 def suggest(text: str):

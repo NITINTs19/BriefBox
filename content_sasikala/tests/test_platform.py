@@ -147,7 +147,7 @@ def test_chat_without_ai_asks_and_understands(posted):
 
 
 def ai_says(monkeypatch, **reply):
-    monkeypatch.setattr(ai, "ask", lambda prompt, schema: json.dumps({"reply": "Okay.", "answers": [], "ask": "", **reply}))
+    monkeypatch.setattr(ai, "ask", lambda prompt, schema, **k: json.dumps({"reply": "Okay.", "answers": [], "ask": "", **reply}))
 
 
 def test_ai_suggestions_are_checked(posted, monkeypatch):
@@ -165,7 +165,7 @@ def test_private_price_never_reaches_the_ai(posted, monkeypatch):
     market.propose(arun, pid, {**OFFER, "minimum": 6123})
     market.hire(client, pid, {"proposal": market.proposals(client, pid)["proposals"][0]["id"]})
     seen = []
-    monkeypatch.setattr(ai, "ask", lambda prompt, schema: seen.append(prompt))
+    monkeypatch.setattr(ai, "ask", lambda prompt, schema, **k: seen.append(prompt))
     market.say(pid, arun, {"text": "what is left?", "ai": True})
     assert seen and "6123" not in seen[0]
 
@@ -216,7 +216,7 @@ def test_long_spoken_message_is_accepted(posted):
 def test_hindi_is_asked_for_and_ask_sends_nothing(posted, monkeypatch):
     client, pid = posted
     seen = []
-    monkeypatch.setattr(ai, "ask", lambda prompt, schema: seen.append(prompt))
+    monkeypatch.setattr(ai, "ask", lambda prompt, schema, **k: seen.append(prompt))
     sent = market.say(pid, client, {"ask": True, "language": "hi-IN"})["messages"]
     assert [m["by"] for m in sent] == ["ai"] and "LANGUAGE: Hindi." in seen[0]
     market.say(pid, client, {"text": "upi", "ai": True, "language": "ta-IN"})

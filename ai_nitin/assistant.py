@@ -44,8 +44,15 @@ def closest(said: str, options: list):
     return options[scores.index(max(scores))] if max(scores) and scores.count(max(scores)) == 1 else None
 
 
+# "Size and colour both, but payment is not decided": the doubt belongs only to the second half.
+JOINS = re.compile(r"\b(?:but|and|also|aana+l?|aan?a|lekin|magar|aur|par)\b|ஆனா(?:ல்)?|மற்றும்|அப்புறம்|लेकिन|मगर|और|पर(?=\s)", re.I)
+
+
 def _doubtful(text: str, quote: str) -> bool:
-    return any(DOUBT.search(c) for c, _, _ in clauses(text) if quote.lower() in c.lower() or c.lower() in quote.lower())
+    if DOUBT.search(quote):
+        return True
+    halves = [_flat(h) for c, _, _ in clauses(text) for h in JOINS.split(c)]
+    return any(DOUBT.search(h) for h in halves if h and (_flat(quote) in h or h in _flat(quote)))
 
 
 def _suggestion(d: dict, o: dict, quote: str) -> dict:
@@ -140,13 +147,19 @@ def _prompt(view: dict, role: str, text: str, before: list, language: str = "") 
             "If their answer was not clear, do not go on: ask again in a simpler way with a small example. After two tries, move on. Ask about decisions marked left for later only when nothing else is open. "
             "Decisions in <waiting> are suggested but not saved yet. Do not ask them again. "
             "When no open decision is left, say what was decided in one sentence and ask them to save the answers and read the brief.\n"
-            "Never say that something is saved, agreed or approved. You may say once in a while that they can press Save, or say save it. Do not invent facts, prices or dates.\n"
+            "Never ask about a decision that you just put in answers. Never say that something is saved, agreed or approved. You may say once in a while that they can press Save, or say save it. Do not invent facts, prices or dates.\n"
             "speech: if your reply has Tamil or Hindi words in English letters, the same reply with those words in Tamil or Devanagari letters and the English words in English letters, to be read aloud. Otherwise empty.\n"
             "ask: the id of the one decision that your reply asks about, or empty.")
 
 
+def _goes_on(raw: str) -> bool:
+    """A reply that asks again what was just answered is a bad reply."""
+    made = json.loads(raw)
+    return made.get("ask", "") not in [a.get("decision") for a in made.get("answers", [])]
+
+
 def reply(view: dict, role: str, text: str, before: list, language: str = "") -> dict:
-    raw = ai.ask(_prompt(view, role, text, before, language), SCHEMA)
+    raw = ai.ask(_prompt(view, role, text, before, language), SCHEMA, good=_goes_on)
     if raw:
         try:
             made = Reply.model_validate_json(raw)
