@@ -17,7 +17,7 @@ Team **Zero Guesswork**, Rajalakshmi Engineering College. MeetAndHack Hackathon,
 | Step | Side | What to try | What you will see |
 |---|---|---|---|
 | 1 | Client | Answer a yellow box in the cake website preview | The number of possible projects gets smaller |
-| 2 | Client | In the chat, tap an option or type "Half payment now, balance delivery apo" | The assistant understands the mixed language and suggests an answer to save |
+| 2 | Client | In the chat, type "Half payment now, balance delivery apo" | The assistant understands the mixed language and suggests an answer to save |
 | 3 | Freelancer | Send a price for the clothing store | The open points are shown before the price |
 | 4 | Client | Compare the proposals and choose one | Everyone priced the same brief, and lowest prices stay private |
 | 5 | Client | Read the approved tuition centre brief | One possible project, a saved version and a "Not included" list |
@@ -76,7 +76,7 @@ npm run build
 python run.py
 ```
 
-Open http://localhost:8000. Run the 186 tests with `python -m pytest`.
+Open http://localhost:8000. Run the 187 tests with `python -m pytest`.
 
 ## Put it online
 

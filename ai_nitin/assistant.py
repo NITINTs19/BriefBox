@@ -158,6 +158,16 @@ def _goes_on(raw: str) -> bool:
     return made.get("ask", "") not in [a.get("decision") for a in made.get("answers", [])]
 
 
+def _move_on(view: dict, before: list, out: dict) -> dict:
+    """If both models ask again about the answer they just suggested, keep their first words and ask the next question ourselves."""
+    done = {*_waiting(view, before), *[s["decision"] for s in out["suggestions"]]}
+    if out["ask"] not in [s["decision"] for s in out["suggestions"]]:
+        return out
+    left = next((d for d in _open(view) if d["id"] not in done), None)
+    kept = " ".join(x for x in re.split(r"(?<=[.!?।])\s+", out["text"]) if "?" not in x) or "Got it."
+    return {**out, "text": f"{kept} {'Next: ' + left['question'] if left else 'That was the last question. Save the answers to finish.'}", "ask": left["id"] if left else ""}
+
+
 def reply(view: dict, role: str, text: str, before: list, language: str = "") -> dict:
     raw = ai.ask(_prompt(view, role, text, before, language), SCHEMA, good=_goes_on)
     if raw:
@@ -167,6 +177,9 @@ def reply(view: dict, role: str, text: str, before: list, language: str = "") ->
             if words:
                 known = {d["id"] for d in view["decisions"]}
                 out = {"text": words, "suggestions": _checked(view, text, made.answers), "ask": made.ask if made.ask in known else "", "source": "ai", "language": pick(language)}
+                moved = _move_on(view, before, out)
+                if moved is not out:
+                    return moved
                 return {**out, "speech": made.speech.strip()[:900]} if made.speech.strip() not in ("", words) else out
         except ValidationError:
             print("AI reply was not in the right form", flush=True)

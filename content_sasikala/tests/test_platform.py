@@ -265,3 +265,12 @@ def test_samples_hide_the_lowest_price_and_allow_a_new_proposal():
     arun = accounts.from_token(samples.switch(priya))
     market.propose(arun, shop, {"price": 8000, "minimum": 7500, "days": 11, "note": "I have built stores."})
     assert len(market.proposals(priya, shop)["proposals"]) == 3
+
+
+def test_assistant_moves_on_even_when_the_ai_asks_the_same_thing(monkeypatch):
+    priya = accounts.from_token(samples.start({"role": "client"}))
+    said = "Half payment now, balance delivery apo"
+    monkeypatch.setattr(ai, "ask", lambda *a, **k: json.dumps({"reply": "Got it, half now. Should they pay all at once or half?", "speech": "", "ask": "pay", "answers": [{"decision": "pay", "option": "half", "quote": said}]}))
+    answer = assistant.reply(service.read(priya["samples"]["cakes"], priya), "client", said, [])
+    assert answer["suggestions"][0]["option"] == "half" and answer["ask"] == "customise"
+    assert answer["text"] == "Got it, half now. Next: What can a customer change on an order?"
