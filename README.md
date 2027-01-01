@@ -41,10 +41,10 @@ Team **Zero Guesswork**, Rajalakshmi Engineering College. MeetAndHack Hackathon,
 
 | Folder | Team member | What is inside |
 |---|---|---|
-| [`ai/`](ai_nitin) | Nitin T S (team leader) | AI connection, request analysis, checking of quoted words, chat assistant, change check, voice |
-| [`backend/`](backend_rakesh) | Rakesh B | Database, API, accounts and roles, proposals, rules between questions, guess count, price range, brief |
-| [`frontend/`](frontend_pavithra) | Pavithra S | Start page, sign-in, project lists, chat, preview screens, brief and checklist pages |
-| [`content/`](content_sasikala) | Sasikala D B | Questions and options, sample requests, tests, documentation |
+| [`Ai/`](ai_nitin) | Nitin T S (team leader) | AI connection, request analysis, checking of quoted words, chat assistant, change check, voice |
+| [`Backend/`](backend_rakesh) | Rakesh B | Database, API, accounts and roles, proposals, rules between questions, guess count, price range, brief |
+| [`Frontend/`](frontend_pavithra) | Pavithra S | Start page, sign-in, project lists, chat, preview screens, brief and checklist pages |
+| [`Content/`](content_sasikala) | Sasikala D B | Questions and options, sample requests, tests, documentation |
 
 Each folder has its own README. The few files outside them start and publish the product: `api/index.py` tells Vercel where the API is, `run.py` starts everything on a laptop, and `build.mjs` builds the screens.
 
