@@ -2,7 +2,7 @@
   "id": "online_store",
   "name": "Online clothing store",
   "base_price": 4500,
-  "detect": ["cloth(es|ing)", "garments?", "apparel", "fashion", "boutique", "sarees?", "dress(es)?", "(t-?)?shirts?", "kurt(a|i)s?", "jeans", "textiles?", "streetwear", "footwear", "shoes?"],
+  "detect": ["cloth(es|ing)", "garments?", "apparel", "fashion", "boutique", "sarees?", "dress(es)?", "(t-?)?shirts?", "kurt(a|i)s?", "jeans", "textiles?", "streetwear", "footwear", "shoes?", "kapd[ae]", "thuni(gal)?", "pudavai", "chudidhars?"],
   "screens": [
     {"id": "list", "view": "customer", "title": "Products", "text": "You are now one of your own customers. This is the first thing they see.", "scene": "catalogue"},
     {"id": "product", "view": "customer", "title": "Product details", "text": "The customer opens one product.", "scene": "item"},

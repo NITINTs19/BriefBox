@@ -9,7 +9,9 @@ from backend_rakesh.packs import PACK_IDS, language, pack
 
 DOUBT = re.compile(r"\b(may ?be|might|perhaps|possibly|probably|not sure|if possible|if (we|i) can|later|in (the )?future|"
                    r"some ?day|think(ing)? (about|of)|consider(ing)?|would be nice|nice to have|optional(ly)?|eventually|or something|"
-                   r"oruvela|appuram|apparam|pinnadi|shayad|baad me(in)?)\b", re.I)
+                   r"oruvela|appuram|apparam|pinnadi|shayad|baad me(in)?|theriyala|theriyathu|theriyadhu|yosi(ch|kk)\w*|mudivu pann?ala|pa[ak]+kalaam?|pata nahi+n?|pakka nahi+n?|soch\w*)\b"
+                   # the same words in Tamil and Hindi letters
+                   r"|ஒருவேளை|அப்புறம்|பின்னாடி|பிறகு|தெரியல|தெரியாது|யோசி|முடிவு பண்ணல|பார்க்கலாம்|பாக்கலாம்|शायद|बाद में|पता नहीं|पक्का नहीं|सोच", re.I)
 REFUSAL = re.compile(r"\b(no|not|don'?t|do not|doesn'?t|does not|without|never|skip|avoid|exclude|won'?t)\b", re.I)
 # Tamil and Hindi put the refusal after the word: "login vendam", "payment nahi chahiye".
 REFUSAL_AFTER = re.compile(r"^(\W+\w+)?\W+(vendaa?m?|venaam|illai?|illaa?ma(l|a)?|nahi+n?|nako)\b", re.I)
@@ -68,6 +70,8 @@ def detect_pack(text: str) -> str:
         scores[pack_id] = sum(bool(re.search(rf"\b({word})\b", low)) for word in pack(pack_id)["detect"])
     if not re.search(r"\b(web ?site|web ?page|site|online|store|shop|portfolio|blog|landing|app|e-?commerce)\b", low):
         return "other"
+    if re.search(r"\bapp\b", low) and not re.search(r"\b(web ?site|web ?page|site|online|store|shop)\b", low):
+        return "other"  # a phone app is not one of our website previews
     selling = re.search(r"\b(order|orders|ordering|sell|selling|buy|cart|e-?commerce|store|shop|delivery)\b", low)
     if selling and scores["online_store"]:
         return "online_store"

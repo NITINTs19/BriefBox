@@ -2,6 +2,7 @@
 import json
 import os
 import re
+import time
 import urllib.error
 import urllib.request
 
@@ -9,8 +10,9 @@ from pydantic import BaseModel, ValidationError
 
 from backend_rakesh.packs import language
 
-MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
-URL = "https://generativelanguage.googleapis.com/v1beta/models/{}:generateContent"
+# The stronger model answers first. If it is busy, the lighter one answers.
+MODELS = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash,gemini-3.5-flash-lite").split(",")
+BASE = "https://generativelanguage.googleapis.com/v1beta/"
 
 
 class Suggestion(BaseModel):
@@ -40,21 +42,34 @@ def hide_private(text: str) -> str:
     return re.sub(r"(?<!\d)(\+?\d[\d\s-]{8,}\d)(?!\d)", hide, text)
 
 
-def ask(prompt: str, schema: dict):
-    """Sends one prompt and returns the JSON text, or None if the AI is off or did not answer."""
+def _post(path: str, body: dict, timeout: float):
+    """Sends one request and returns the answer, or None. The reason is logged, never the person's words."""
+    request = urllib.request.Request(BASE + path, json.dumps(body).encode(), {"Content-Type": "application/json", "x-goog-api-key": os.environ["GEMINI_API_KEY"]})
+    began = time.monotonic()
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            return json.load(response)
+    except urllib.error.HTTPError as error:  # the reason from Google, for example a wrong key or a used up limit
+        print("AI skipped:", path, "HTTP", error.code, error.read(300).decode("utf-8", "replace").replace("\n", " "), flush=True)
+    except (OSError, ValueError) as error:
+        print("AI skipped:", path, type(error).__name__, f"{time.monotonic() - began:.1f}s", flush=True)
+    return None
+
+
+def ask(prompt: str, schema: dict, sound=None):
+    """Sends one prompt, with a sound if there is one, and returns the JSON text. None if the AI is off or did not answer."""
     if not available():
         return None
-    body = {"contents": [{"parts": [{"text": prompt}]}],
-            "generationConfig": {"responseMimeType": "application/json", "responseSchema": schema, "maxOutputTokens": 4096}}
-    request = urllib.request.Request(URL.format(MODEL), json.dumps(body).encode(),
-                                     {"Content-Type": "application/json", "x-goog-api-key": os.environ["GEMINI_API_KEY"]})
-    try:
-        with urllib.request.urlopen(request, timeout=20) as response:
-            return json.load(response)["candidates"][0]["content"]["parts"][0]["text"]
-    except urllib.error.HTTPError as error:  # the reason from Google, for example a wrong key or a used up limit
-        print("AI skipped: HTTP", error.code, error.read(300).decode("utf-8", "replace").replace("\n", " "), flush=True)
-    except (OSError, KeyError, IndexError, TypeError, ValueError) as error:
-        print("AI skipped:", type(error).__name__, flush=True)  # never log the message itself
+    parts = [{"text": prompt}] + ([{"inlineData": {"mimeType": "audio/wav", "data": sound}}] if sound else [])
+    for model, timeout in zip(MODELS, (13, 11)):
+        settings = {"responseMimeType": "application/json", "responseSchema": schema, "maxOutputTokens": 4096, "thinkingConfig": {"thinkingLevel": "low"}}
+        answer = _post(f"models/{model.strip()}:generateContent", {"contents": [{"parts": parts}], "generationConfig": settings}, timeout)
+        try:
+            found = [p["text"] for p in answer["candidates"][0]["content"]["parts"] if p.get("text") and not p.get("thought")] if answer else []
+            if found:
+                return "".join(found)
+        except (KeyError, IndexError, TypeError):
+            print("AI skipped:", model, "gave no text", flush=True)
     return None
 
 

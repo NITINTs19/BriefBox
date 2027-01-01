@@ -3,7 +3,7 @@ import json
 import os
 
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from starlette.concurrency import run_in_threadpool
 
 from ai_nitin import ai
@@ -12,6 +12,7 @@ from . import accounts, market, service, store
 
 app = FastAPI(title="BriefBox", docs_url="/api/docs", openapi_url="/api/openapi.json")
 MAX_BODY = 40_000
+MAX_SOUND_BODY = 3_300_000  # a recording of about 75 seconds
 COOKIE = "briefbox_session"
 
 
@@ -20,12 +21,12 @@ async def problem(request: Request, error: service.Problem):
     return JSONResponse({"error": error.message}, status_code=error.code)
 
 
-async def read_body(request: Request) -> dict:
+async def read_body(request: Request, most: int = MAX_BODY) -> dict:
     # Other websites cannot send this type without the browser asking us first, so they cannot act for a signed-in person.
     if not request.headers.get("content-type", "").startswith("application/json"):
         raise service.Problem("The data could not be read.", 415)
     raw = await request.body()
-    if len(raw) > MAX_BODY:
+    if len(raw) > most:
         raise service.Problem("This is too large.", 413)
     try:
         body = json.loads(raw or b"{}")
@@ -170,6 +171,18 @@ async def chat(request: Request, key: str):
 async def say(request: Request, key: str):
     body = await read_body(request)
     return await answer(market.say, key, await who(request), body)
+
+
+@app.post("/api/hear")
+async def hear(request: Request):
+    body = await read_body(request, MAX_SOUND_BODY)
+    return await answer(market.hear, await who(request), body)
+
+
+@app.get("/api/voice/{key}/{seq}")
+async def voice(request: Request, key: str, seq: str):
+    made = await run_in_threadpool(market.voice, key, await who(request), int(seq) if seq.isdigit() and len(seq) < 19 else 0)
+    return Response(made, media_type="audio/wav", headers={"Cache-Control": "private, max-age=86400"})
 
 
 # ---- one project, by private link or by account ---------------------------------------------------

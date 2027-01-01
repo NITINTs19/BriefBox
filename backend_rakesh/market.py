@@ -3,7 +3,7 @@ import json
 import secrets
 import time
 
-from ai_nitin import assistant
+from ai_nitin import assistant, languages, sound
 
 from . import accounts, brief, service, store
 from .accounts import need
@@ -211,7 +211,7 @@ def say(key: str, user, body: dict) -> dict:
     """Sends a message to the other person, and to the assistant when `ai` is true.
     With `ask`, nothing is sent: the assistant only asks the next question in the chosen language."""
     p, role, _ = service._load(key, user)
-    language = body.get("language") if body.get("language") in ("en-IN", "ta-IN", "hi-IN") else ""
+    language = languages.pick(body.get("language"))
     text = "" if body.get("ask") else _text(body.get("text"), 4000, "The message")
     before = chat(key, user)["messages"]
     if sum(m["seq"] > _now() - 3_600_000_000 for m in before) >= 150:
@@ -221,6 +221,53 @@ def say(key: str, user, body: dict) -> dict:
         answer = assistant.reply(service.view(p, "client"), role, text, before, language)  # the client's view has no private price
         sent.append(_say(p["id"], {"by": "ai", "name": "BriefBox AI", "via": "text", "to": role, **answer}))
     return {"messages": sent}
+
+
+# ---- voice -------------------------------------------------------------------------------------
+
+_used: dict = {}
+
+
+def _limit(who: str, most: int):
+    """A simple limit for each hour, so that nobody can use up the voice service. It is kept in memory."""
+    recent = [t for t in _used.get(who, []) if t > _now() - 3_600_000_000]
+    if len(recent) >= most:
+        raise Problem("Voice has been used a lot in the last hour. Please type for now.", 429)
+    if len(_used) > 5000:
+        _used.clear()
+    _used[who] = recent + [_now()]
+
+
+def hear(user, body: dict) -> dict:
+    """Changes a recording into words. Needs an account or a project link. The recording is not saved."""
+    words, owner = [], f"user {user['id']}" if user else ""
+    if body.get("key"):
+        p, role, _ = service._load(str(body["key"]), user)
+        owner = owner or p["id"]
+        words = [x for d in service.view(p, "client")["decisions"] for x in (d["short"], *[o["label"] for o in d["options"]])]
+    elif not user:
+        raise Problem("Please sign in first.", 401)
+    if not sound.is_wav(body.get("sound")):
+        raise Problem("The recording could not be read. Please try again.")
+    _limit("hear " + owner, 240)
+    heard = sound.hear(body["sound"], languages.pick(body.get("language")), words)
+    if heard is None:
+        raise Problem("The AI voice service is busy.", 503)
+    return {"text": heard}
+
+
+def voice(key: str, user, seq: int) -> bytes:
+    """Reads one chat message aloud. Only messages that are in the chat can be read, never any other text."""
+    p, _, _ = service._load(key, user)
+    found = store.rows("SELECT data FROM messages WHERE project_id = ? AND seq = ?", p["id"], seq)
+    if not found:
+        raise Problem("This message was not found.", 404)
+    _limit("voice " + p["id"], 150)
+    message = json.loads(found[0][0])
+    made = sound.speak(message.get("speech") or message["text"], message.get("language", ""))
+    if not made:
+        raise Problem("The AI voice service is busy.", 503)
+    return made
 
 
 # ---- demo --------------------------------------------------------------------------------------

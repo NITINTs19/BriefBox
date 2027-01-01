@@ -94,3 +94,9 @@ button.main:hover:not(:disabled), a.button.main:hover { background: var(--night)
 .talk-state { display: flex; align-items: center; gap: .6rem; font-weight: 600; font-size: 1.15rem; margin: 0 0 .3rem; } .talk-state i { width: 14px; height: 14px; border-radius: 50%; background: #8a999f; } .talk.listening .talk-state i { background: #a3281c; } .talk.speaking .talk-state i { background: #3b4a7a; }
 .talk-words { min-height: 3.2em; max-height: 9em; overflow-y: auto; margin-bottom: .7rem; }
 @media (prefers-reduced-motion: no-preference) { .talk.listening .talk-state i { animation: hear 1.2s ease-in-out infinite; } @keyframes hear { 50% { box-shadow: 0 0 0 8px #a3281c33; } } }
+
+/* options to tap, and the voice bars */
+.options { display: flex; flex-wrap: wrap; gap: .4rem; } .options button { border: 2px dashed #b98a00; background: var(--gap-wash); min-height: 42px; padding: .35rem .8rem; text-align: left; } .options button.link { border: 0; background: none; }
+.save-all { border-radius: 0; border-width: 1px 0 0; border-color: #7cc39d; background: #dff4e8; color: #12563a; font-weight: 600; padding: .7rem; }
+.bars { display: inline-flex; align-items: center; gap: 3px; height: 28px; vertical-align: middle; } .bars i, .talk-state .bars i { width: 4px; border-radius: 2px; background: #a3281c; animation: none !important; box-shadow: none; transition: height 80ms linear; }
+.dictate { margin: -.3rem 0 .9rem; } .dictate select { width: auto; } .dictate .stop { background: #a3281c; color: #fff; border-color: #a3281c; } .dictate .icon { width: 18px; height: 18px; }

@@ -15,6 +15,7 @@ export function Project({ address, guest }: { address: string; guest?: boolean }
   const [error, setError] = useState("");
   const [note, setNote] = useState("");
   const [tab, setTab] = useState("");
+  const [talk, setTalk] = useState(0); // counts up when “Answer by talking” is pressed
   const busy = useRef(0);
 
   const load = useCallback(async () => {
@@ -86,14 +87,14 @@ export function Project({ address, guest }: { address: string; guest?: boolean }
       <main className="page">
         {current === "points" && <Points data={data} act={act} go={go} />}
         {current === "preview" && <Preview data={data} act={act} go={go} />}
-        {current === "questions" && <Questions data={data} act={act} go={go} />}
+        {current === "questions" && <Questions data={data} act={act} go={go} talk={() => { setTalk(talk + 1); if (innerWidth <= 1180) go("chat"); }} />}
         {current === "brief" && <Brief data={data} act={act} go={go} />}
         {current === "price" && <Price data={data} act={act} go={go} />}
         {current === "approve" && <Approve data={data} act={act} go={go} />}
         {current === "changes" && <Changes data={data} act={act} go={go} />}
         {current === "proposals" && <Proposals data={data} refresh={load} />}
       </main>
-      <Chat data={data} act={act} address={address} shown={current === "chat"} />
+      <Chat data={data} act={act} address={address} shown={current === "chat"} begin={talk} />
       </div>
     </div>
   );

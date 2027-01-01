@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Recognition, Voice } from "../../ai_nitin/voice/Voice";
+import { canTalk } from "../../ai_nitin/voice/Mic";
 import { Any } from "./api";
 import { Decision } from "./Decision";
 
@@ -20,8 +20,7 @@ function Unclear({ p, act }: Any) {
   );
 }
 
-export function Questions({ data, act, go }: Any) {
-  const [voice, setVoice] = useState(false);
+export function Questions({ data, act, go, talk }: Any) {
   const active = data.decisions.filter((d: Any) => d.state !== "skipped");
   const unclear = data.points.filter((p: Any) => p.status === "unclear");
   if (!data.points.some((p: Any) => p.kind === "deadline")) unclear.push({ id: "x_date", kind: "deadline", label: "Deadline", quote: "", question: "On which date do you need it?" });
@@ -30,10 +29,9 @@ export function Questions({ data, act, go }: Any) {
     <div className="narrow">
       <h1>Questions</h1>
       <p>Choose, write, talk, or leave a question for later. The preview, brief and price range follow every answer.</p>
-      {!voice && (Recognition
-        ? <button className="main" disabled={!open.length} onClick={() => setVoice(true)}>Answer by talking</button>
-        : <p className="small">Voice answers work in Chrome, Edge and Safari. In this browser, please choose or type.</p>)}
-      {voice && <Voice questions={open} act={act} close={() => setVoice(false)} />}
+      {canTalk
+        ? <p><button className="main" disabled={!open.length} onClick={talk}>Answer by talking</button> <span className="small">In English, Tamil, Hindi, or a mix.</span></p>
+        : <p className="small">Voice answers work in Chrome, Edge and Safari. In this browser, please choose or type.</p>}
       {active.map((d: Any) => <Decision key={d.id} d={d} act={act} plain />)}
       {unclear.length > 0 && <h2>Words that can mean different things</h2>}
       {unclear.map((p: Any) => <Unclear key={p.id} p={p} act={act} />)}

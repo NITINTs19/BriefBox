@@ -218,9 +218,9 @@ def test_hindi_is_asked_for_and_ask_sends_nothing(posted, monkeypatch):
     seen = []
     monkeypatch.setattr(ai, "ask", lambda prompt, schema: seen.append(prompt))
     sent = market.say(pid, client, {"ask": True, "language": "hi-IN"})["messages"]
-    assert [m["by"] for m in sent] == ["ai"] and "Devanagari" in seen[0]
+    assert [m["by"] for m in sent] == ["ai"] and "LANGUAGE: Hindi." in seen[0]
     market.say(pid, client, {"text": "upi", "ai": True, "language": "ta-IN"})
-    assert "Devanagari" not in seen[1]
+    assert "LANGUAGE: Tamil." in seen[1]
 
 
 def test_only_clients_can_post():

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Dictate } from "../../ai_nitin/voice/Mic";
 import { Any, call, rupees } from "./api";
 import { A, go, initials, Problem, useData, useForm } from "./ui";
 
@@ -17,6 +18,7 @@ export function Post() {
       <form onSubmit={submit}>
         <label>Project name<input id="title" maxLength={90} required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Online clothing store" /></label>
         <label>What do you need?<textarea id="text" rows={8} required minLength={5} maxLength={5000} value={text} onChange={(e) => setText(e.target.value)} placeholder="I want to build an online clothing store. Customers should pay with UPI…" /></label>
+        <Dictate text={text} set={setText} />
         <p className="small">Leave out phone numbers, addresses and other private details.</p>
         <Problem text={error} />
         <button className="main" disabled={busy}>{busy ? "Reading it" : "Read my message"}</button>
