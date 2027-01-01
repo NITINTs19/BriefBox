@@ -1,5 +1,7 @@
 # BriefBox
 
+[![Tests](https://github.com/NITINTs19/BriefBox/actions/workflows/tests.yml/badge.svg)](https://github.com/NITINTs19/BriefBox/actions/workflows/tests.yml)
+
 A freelancing platform where a short message becomes a clear brief. The client decides the missing points, the freelancer prices the real work, and both approve the same version before anyone starts.
 
 **Live product: https://briefbox-one.vercel.app** (no sign-up needed)
