@@ -1,0 +1,67 @@
+{
+  "id": "online_store",
+  "name": "Online clothing store",
+  "base_price": 4500,
+  "detect": ["cloth(es|ing)", "garments?", "apparel", "fashion", "boutique", "sarees?", "dress(es)?", "(t-?)?shirts?", "kurt(a|i)s?", "jeans", "textiles?", "streetwear", "footwear", "shoes?"],
+  "screens": [
+    {"id": "list", "view": "customer", "title": "Products", "text": "You are now one of your own customers. This is the first thing they see.", "scene": "catalogue"},
+    {"id": "product", "view": "customer", "title": "Product details", "text": "The customer opens one product.", "scene": "item"},
+    {"id": "cart", "view": "customer", "title": "Cart", "text": "The customer likes two things.", "scene": "cart"},
+    {"id": "checkout", "view": "customer", "title": "Checkout", "text": "The customer is ready to buy.", "scene": "checkout"},
+    {"id": "receive", "view": "customer", "title": "Delivery or pickup", "text": "Now they need to get the order.", "scene": "none"},
+    {"id": "sold_out", "view": "problem", "title": "Sold out", "text": "You are the owner again. The last piece was sold this morning. Another customer opens the same product.", "scene": "sold_out"},
+    {"id": "returned", "view": "problem", "title": "Wrong size", "text": "The order arrives, but it does not fit.", "scene": "none"},
+    {"id": "closing", "view": "closing", "title": "Before work starts", "text": "Two last things that cause most arguments.", "scene": "none"}
+  ],
+  "decisions": [
+    {"id": "options", "short": "Product choices", "screen": "product", "question": "What does a customer choose before buying?", "why": "Each choice needs its own stock count.",
+     "options": [
+       {"id": "size_colour", "label": "Size and colour", "brief": "Customer chooses the size and colour", "task": "Product page with size and colour", "price": 700, "show": {"kind": "fields", "lines": ["Size: M", "Colour: blue"]}, "words": ["colour", "color", "both"], "says": "\\bsizes? and colou?rs?\\b"},
+       {"id": "size", "label": "Only the size", "brief": "Customer chooses only the size", "task": "Product page with size", "price": 400, "show": {"kind": "fields", "lines": ["Size: M"]}, "words": ["size", "only size"]},
+       {"id": "none", "label": "Nothing, one piece each", "brief": "Products are sold as shown, with no size or colour choice", "task": "Product page without choices", "price": 0, "show": {"kind": "text", "lines": ["One piece, sold as shown"]}, "words": ["nothing", "none", "one piece"]}]},
+    {"id": "cart", "short": "Shopping cart", "screen": "cart", "question": "Can a customer buy several products together?", "why": "Without a cart, every product becomes a separate order.",
+     "options": [
+       {"id": "yes", "label": "Yes, with a cart", "brief": "Customer can buy several products in one order", "task": "Shopping cart", "price": 800, "show": {"kind": "text", "lines": ["2 products, one order, one payment"]}, "words": ["yes", "cart", "several", "together"], "says": "\\b(shopping )?cart\\b"},
+       {"id": "no", "label": "No, one product at a time", "brief": "Customer buys one product at a time", "task": "Buy button on each product", "price": 0, "show": {"kind": "text", "lines": ["No cart. The customer orders twice."]}, "words": ["no", "one", "single"]}]},
+    {"id": "account", "short": "Guest or account", "screen": "checkout", "question": "Does a customer need an account to buy?", "why": "An account needs sign-up, passwords and a forgotten password page.",
+     "options": [
+       {"id": "guest", "label": "No, buy as a guest", "brief": "Customers buy as guests, without an account", "task": "Guest checkout", "price": 0, "show": {"kind": "button", "lines": ["Continue as guest"]}, "words": ["guest", "no account", "without"], "says": "\\bguest checkout\\b"},
+       {"id": "account", "label": "Yes, everyone signs up", "brief": "Customers must sign up before buying", "task": "Sign-up, login and password reset", "price": 1500, "show": {"kind": "button", "lines": ["Sign up to continue"]}, "words": ["account", "sign up", "login", "everyone"], "says": "\\b(must|need to|have to) (sign ?up|log ?in|register)\\b"},
+       {"id": "both", "label": "Customer can choose", "brief": "Customers can buy as a guest or with an account", "task": "Guest checkout, and optional accounts", "price": 1800, "show": {"kind": "button", "lines": ["Continue as guest", "Or sign up"]}, "words": ["both", "choose", "either"], "says": "\\bguest (checkout )?(and|or) (account|login)"}]},
+    {"id": "pay", "short": "Payment", "screen": "checkout", "question": "How can a customer pay?", "why": "Online payment needs a payment provider and changes the price.",
+     "options": [
+       {"id": "online", "label": "Online only", "brief": "Customers pay online only", "task": "Online payment", "price": 800, "show": {"kind": "button", "lines": ["Pay ₹1,800 now"]}, "words": ["online", "upi", "card"], "says": "\\b(online payment only|prepaid|only online payment)\\b"},
+       {"id": "delivery", "label": "Cash only", "brief": "Customers pay in cash when they receive the order", "task": "Order without online payment", "price": 0, "show": {"kind": "button", "lines": ["Place order", "Pay cash later"]}, "words": ["cash", "cod", "delivery"], "says": "\\b(cash on delivery|cod) only\\b"},
+       {"id": "both", "label": "Online or cash", "brief": "Customers choose online payment or cash", "task": "Online payment and cash orders", "price": 1000, "show": {"kind": "button", "lines": ["Pay ₹1,800 now", "Or pay cash later"]}, "words": ["both", "either", "choose"], "says": "\\b(upi|card|online payment) (and|or) (cash|cod)\\b"}]},
+    {"id": "receive", "short": "Delivery or pickup", "screen": "receive", "question": "How does a customer get the order?", "why": "Delivery needs an address page. Pickup needs your shop timings.",
+     "options": [
+       {"id": "delivery", "label": "Delivery only", "brief": "Orders are delivered", "task": "Address page for delivery", "price": 300, "show": {"kind": "text", "lines": ["Deliver to: customer's address"]}, "words": ["delivery", "deliver", "home"], "says": "\\b(home delivery|delivery) only\\b"},
+       {"id": "pickup", "label": "Store pickup only", "brief": "Customers collect orders from the shop", "task": "Pickup page with shop timings", "price": 100, "show": {"kind": "text", "lines": ["Collect from: your shop"]}, "words": ["pickup", "pick up", "collect", "store"], "says": "\\b(store )?pick ?up only\\b"},
+       {"id": "both", "label": "Both", "brief": "Customers choose delivery or store pickup", "task": "Delivery address page and pickup page", "price": 500, "show": {"kind": "text", "lines": ["Deliver to my address, or collect from the shop"]}, "words": ["both", "either", "choose"], "says": "\\bdelivery (and|or) (store )?pick ?up\\b"}]},
+    {"id": "charge", "short": "Delivery charge", "screen": "receive", "needs": {"receive": ["delivery", "both"]}, "skip_text": "Customers collect from the shop, so there is no delivery charge. BriefBox does not ask this question.", "question": "Who pays for delivery?", "why": "Asked only because you deliver orders.",
+     "options": [
+       {"id": "free", "label": "Delivery is free", "brief": "Delivery is free for every order", "task": "Show free delivery", "price": 0, "show": {"kind": "text", "lines": ["Delivery: free"]}, "words": ["free", "nothing"], "says": "\\bfree delivery\\b"},
+       {"id": "fixed", "label": "One fixed charge", "brief": "Customer pays one fixed delivery charge", "task": "Fixed delivery charge", "price": 100, "show": {"kind": "text", "lines": ["Delivery: one fixed charge"]}, "words": ["fixed", "same", "one"]},
+       {"id": "area", "label": "It depends on the area", "brief": "Delivery charge depends on the area", "task": "Delivery charge for each area", "price": 500, "show": {"kind": "text", "lines": ["Delivery: worked out from the PIN code"]}, "words": ["area", "distance", "depends", "pin"]}]},
+    {"id": "stock", "short": "Sold out", "screen": "sold_out", "question": "What should the website show?", "why": "If nobody decides this, people will pay for things you do not have.",
+     "options": [
+       {"id": "mark", "label": "Show “Sold out”", "brief": "Sold out products stay visible but cannot be bought", "task": "Stock count and sold out label", "price": 400, "show": {"kind": "text", "lines": ["Sold out. The buy button is off."]}, "words": ["sold out", "show", "label"]},
+       {"id": "hide", "label": "Hide the product", "brief": "Sold out products are hidden", "task": "Stock count that hides sold out products", "price": 400, "show": {"kind": "text", "lines": ["The product is no longer in the list."]}, "words": ["hide", "remove"]},
+       {"id": "manual", "label": "I will remove it myself", "brief": "Owner removes sold out products by hand", "task": "Button for the owner to hide a product", "price": 100, "show": {"kind": "text", "lines": ["It can still be bought until you remove it."]}, "words": ["myself", "manual", "i will"]}]},
+    {"id": "returns", "short": "Returns", "screen": "returned", "question": "What can this customer do?", "why": "Customers look for this before they pay.",
+     "options": [
+       {"id": "exchange", "label": "Exchange only", "brief": "Products can be exchanged, with no refund", "task": "Exchange request page", "price": 300, "show": {"kind": "text", "lines": ["The customer sees: choose another size"]}, "words": ["exchange", "another size"], "says": "\\bexchange only\\b"},
+       {"id": "refund", "label": "Return for a refund", "brief": "Products can be returned for a refund", "task": "Return request page with refund button", "price": 600, "show": {"kind": "text", "lines": ["The customer sees: request a return"]}, "words": ["refund", "return", "money back"]},
+       {"id": "none", "label": "No returns", "brief": "Products cannot be returned or exchanged", "task": "Show the no returns rule before payment", "price": 0, "show": {"kind": "text", "lines": ["The customer sees: this sale is final"]}, "words": ["no", "none", "final"], "says": "\\bno (returns?|exchange|refunds?)\\b"}]},
+    {"id": "content", "short": "Photos and text", "screen": "closing", "question": "Who provides the photos and text?", "why": "Work often stops because both sides were waiting for this.",
+     "options": [
+       {"id": "client", "label": "I will send them", "brief": "Client provides all photos and text", "task": "Add photos and text sent by the client", "price": 0, "show": {"kind": "text", "lines": ["Client provides all photos and text"]}, "words": ["i will", "me", "myself", "send"], "says": "\\b(i|we)('ll| will| can)? (send|give|provide|share)[^.!?\\n]{0,40}(photos?|text|content|images|pictures)"},
+       {"id": "shared", "label": "I send photos, freelancer writes", "brief": "Client provides photos. Freelancer writes the text", "task": "Write the text for all pages", "price": 600, "show": {"kind": "text", "lines": ["Client provides photos. Freelancer writes the text"]}, "words": ["photos", "writes", "shared"]},
+       {"id": "freelancer", "label": "Freelancer arranges both", "brief": "Freelancer arranges photos and text", "task": "Arrange photos and write the text", "price": 1500, "show": {"kind": "text", "lines": ["Freelancer arranges photos and text"]}, "words": ["freelancer", "both", "developer", "you"]}]},
+    {"id": "done", "short": "Definition of done", "screen": "closing", "question": "When is the project finished?", "why": "Both sides need the same finishing line.",
+     "options": [
+       {"id": "walk", "label": "When every step here works on a phone", "brief": "Finished when every step of this preview works on a phone", "task": "Test every step on a phone", "price": 0, "show": {"kind": "text", "lines": ["Finished when every step of this preview works on a phone"]}, "words": ["works", "phone", "step"]},
+       {"id": "orders", "label": "After the first 10 real orders", "brief": "Finished after the first 10 real orders", "task": "Support until 10 real orders", "price": 0, "show": {"kind": "text", "lines": ["Finished after the first 10 real orders"]}, "words": ["ten", "10", "orders"]},
+       {"id": "approve", "label": "When I approve it in writing", "brief": "Finished when the client approves in writing", "task": "Get written approval", "price": 0, "show": {"kind": "text", "lines": ["Finished when the client approves in writing"]}, "words": ["approve", "writing", "i say"]}]}
+  ]
+}

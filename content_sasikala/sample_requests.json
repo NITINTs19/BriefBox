@@ -1,0 +1,12 @@
+[
+  {"text": "I want to build an online clothing store.", "type": "online_store", "labels": {"ordering": "confirmed"}},
+  {"text": "Need a website to sell sarees. Cash on delivery only. No login.", "type": "online_store", "labels": {"login": "excluded"}},
+  {"text": "Our boutique wants an online shop with a cart and maybe reviews later.", "type": "online_store", "labels": {"cart": "confirmed", "reviews": "unclear"}},
+  {"text": "I make cakes at home and need a website where people can order online before Pongal.", "type": "online_ordering", "labels": {"ordering": "confirmed", "vague_deadline": "unclear"}},
+  {"text": "I need a website to take orders for flowers. Budget is Rs 12,000.", "type": "online_ordering", "labels": {"budget": "confirmed"}},
+  {"text": "Build a modern website quickly.", "type": "basic_website", "labels": {"website": "confirmed", "vague_style": "unclear", "vague_deadline": "unclear"}},
+  {"text": "Portfolio website with a photo gallery. We already have a logo.", "type": "basic_website", "labels": {"gallery": "confirmed", "logo": "context"}},
+  {"text": "5 page website for our clinic with a contact form. No online payment.", "type": "basic_website", "labels": {"contact_form": "confirmed", "payment": "excluded"}},
+  {"text": "School website in Tamil and English, by 20 January 2027.", "type": "basic_website", "labels": {"languages": "confirmed", "deadline": "confirmed"}},
+  {"text": "Design a logo and a poster for my gym.", "type": "other", "labels": {"logo": "confirmed", "poster": "confirmed"}}
+]

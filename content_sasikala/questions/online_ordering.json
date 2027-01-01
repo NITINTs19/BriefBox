@@ -1,0 +1,58 @@
+{
+  "id": "online_ordering",
+  "name": "Online ordering website",
+  "base_price": 3700,
+  "detect": ["order", "orders", "ordering", "shop", "store", "sell", "selling", "buy", "cart", "e-?commerce", "ecommerce", "products?", "delivery", "boutique", "bakery"],
+  "screens": [
+    {"id": "browse", "view": "customer", "title": "Browse", "text": "You are now one of your own customers. This is the first thing they see.", "scene": "catalogue"},
+    {"id": "item", "view": "customer", "title": "Choose", "text": "The customer opens one of your {items}.", "scene": "item"},
+    {"id": "date", "view": "customer", "title": "Pick a date", "text": "When do they want it? Today is Monday the 4th.", "scene": "calendar"},
+    {"id": "pay", "view": "customer", "title": "Pay", "text": "Their order comes to ₹1,200.", "scene": "none"},
+    {"id": "new_order", "view": "owner", "title": "A new order", "text": "You are the owner again. Someone has just placed an order while you are busy.", "scene": "none"},
+    {"id": "too_many", "view": "problem", "title": "Too many orders", "text": "Saturday already has as many orders as you can handle. One more person tries to order.", "scene": "none"},
+    {"id": "cancelled", "view": "problem", "title": "A cancellation", "text": "A customer cancels the evening before. You have already done the work.", "scene": "none"},
+    {"id": "closing", "view": "closing", "title": "Before work starts", "text": "Two last things that cause most arguments.", "scene": "none"}
+  ],
+  "decisions": [
+    {"id": "customise", "short": "Order options", "screen": "item", "question": "What can a customer change on an order?", "why": "Each option needs its own field on the order page.",
+     "options": [
+       {"id": "full", "label": "Size, type and a note", "brief": "Customer chooses the size and type, and can add a note", "task": "Order page with size, type and note", "price": 600, "show": {"kind": "fields", "lines": ["Size: medium", "Type: your choice", "Note: happy birthday Anu"]}, "words": ["size", "type", "flavour", "colour", "everything", "all"]},
+       {"id": "note", "label": "Only a short note", "brief": "Customer can only add a short note", "task": "Order page with a note", "price": 300, "show": {"kind": "fields", "lines": ["Note: happy birthday Anu"]}, "words": ["note", "message", "only message"]},
+       {"id": "none", "label": "Nothing, sold as shown", "brief": "{Items} are sold as shown, with no changes", "task": "Order page without options", "price": 0, "show": {"kind": "text", "lines": ["Sold exactly as shown in the photo"]}, "words": ["nothing", "as shown", "no changes", "none"]}]},
+    {"id": "notice", "short": "Time needed", "screen": "date", "question": "How much time do you need to get an order ready?", "why": "Dates before this must be blocked.",
+     "options": [
+       {"id": "d1", "label": "1 day", "brief": "Orders need 1 day of notice", "task": "Block dates less than 1 day away", "price": 100, "show": {"kind": "days", "block": 1}, "words": ["one", "1", "next day", "tomorrow"], "says": "\\b(1|one) day('s)? (before|notice|advance)"},
+       {"id": "d2", "label": "2 days", "brief": "Orders need 2 days of notice", "task": "Block dates less than 2 days away", "price": 100, "show": {"kind": "days", "block": 2}, "words": ["two", "2"], "says": "\\b(2|two) days?('s)? (before|notice|advance|in advance)"},
+       {"id": "d3", "label": "3 days or more", "brief": "Orders need at least 3 days of notice", "task": "Block dates less than 3 days away", "price": 100, "show": {"kind": "days", "block": 3}, "words": ["three", "3", "more"], "says": "\\b(3|three) days?('s)? (before|notice|advance|in advance)"}]},
+    {"id": "pay", "short": "Payment", "screen": "pay", "question": "When does the customer pay?", "why": "Online payment needs a payment provider and changes the price.",
+     "options": [
+       {"id": "full", "label": "All of it, when ordering", "brief": "Customer pays the full amount online when ordering", "task": "Full online payment", "price": 800, "show": {"kind": "button", "lines": ["Pay ₹1,200 now"]}, "words": ["full", "all", "everything now", "advance"], "says": "\\b(full payment|pay in full|prepaid)\\b"},
+       {"id": "half", "label": "Half now, half on delivery", "brief": "Customer pays half online and half on delivery", "task": "Half payment online, balance on delivery", "price": 1000, "show": {"kind": "button", "lines": ["Pay ₹600 now", "₹600 more on delivery"]}, "words": ["half", "partial", "balance", "advance"], "says": "\\b(half now|half payment|50% advance|pay half)\\b"},
+       {"id": "delivery", "label": "Everything on delivery", "brief": "Customer pays on delivery only", "task": "Order without online payment", "price": 0, "show": {"kind": "button", "lines": ["Place order", "Pay when it arrives"]}, "words": ["delivery", "cash", "later", "cod"], "says": "\\b(cash on delivery|cod|pay(ment)? (only )?on delivery)\\b"}]},
+    {"id": "notify", "short": "New order alert", "screen": "new_order", "question": "How do you find out about the new order?", "why": "Without an alert, an order can be missed.",
+     "options": [
+       {"id": "whatsapp", "label": "A WhatsApp message", "brief": "Owner gets a WhatsApp message for each order", "task": "WhatsApp message to the owner for each order", "price": 500, "show": {"kind": "message", "lines": ["New order", "Anu, for the 9th, ₹1,200"]}, "words": ["whatsapp", "message", "phone"], "says": "\\b(whatsapp (alert|notification|message)s? (for|when|on))"},
+       {"id": "email", "label": "An email", "brief": "Owner gets an email for each order", "task": "Email to the owner for each order", "price": 200, "show": {"kind": "text", "lines": ["Inbox: New order from Anu, for the 9th"]}, "words": ["email", "mail"], "says": "\\b(e-?mail (alert|notification)s?)\\b"},
+       {"id": "page", "label": "I will check the orders page", "brief": "No alert. Owner checks the orders page", "task": "Orders page for the owner", "price": 0, "show": {"kind": "text", "lines": ["Your phone stays quiet. The order waits on your orders page."]}, "words": ["check", "page", "myself", "no alert"]}]},
+    {"id": "full_day", "short": "Fully booked day", "screen": "too_many", "question": "What should the website do?", "why": "If nobody decides this, you will get orders you cannot complete.",
+     "options": [
+       {"id": "auto", "label": "Stop at a daily limit", "brief": "Website closes a day after a fixed number of orders", "task": "Daily order limit", "price": 300, "show": {"kind": "text", "lines": ["Saturday is full. Please choose another day."]}, "words": ["stop", "limit", "automatic", "close"]},
+       {"id": "manual", "label": "I will close the day myself", "brief": "Owner closes a day by hand", "task": "Button for the owner to close a day", "price": 100, "show": {"kind": "text", "lines": ["The order is accepted unless you closed Saturday yourself."]}, "words": ["myself", "manual", "i will"]},
+       {"id": "open", "label": "Keep accepting orders", "brief": "Website keeps accepting orders on busy days", "task": "", "price": 0, "show": {"kind": "text", "lines": ["The order is accepted. You now have one more than you can handle."]}, "words": ["keep", "accept", "continue"]}]},
+    {"id": "cancel", "short": "Cancellation", "screen": "cancelled", "needs": {"pay": ["full", "half"]}, "skip_text": "The customer has not paid anything, so there is nothing to refund. BriefBox does not ask this question.", "question": "What happens to the money they already paid?", "why": "Asked only because the customer pays before delivery.",
+     "options": [
+       {"id": "two_days", "label": "Refund only if 2 days early", "brief": "Full refund up to 2 days before, none after that", "task": "Cancellation with a 2 day refund rule", "price": 300, "show": {"kind": "text", "lines": ["The customer sees: it is too late for a refund."]}, "words": ["two days", "2 days", "early", "before"]},
+       {"id": "never", "label": "No refund", "brief": "No refund after ordering", "task": "Show the no refund rule before payment", "price": 0, "show": {"kind": "text", "lines": ["The customer sees: orders cannot be refunded."]}, "words": ["no refund", "never", "no"], "says": "\\bno refunds?\\b"},
+       {"id": "owner", "label": "I decide each time", "brief": "Owner decides each refund", "task": "Refund button for the owner", "price": 100, "show": {"kind": "text", "lines": ["The customer sees: we will contact you. You get a refund button."]}, "words": ["decide", "each time", "depends", "i will"]}]},
+    {"id": "content", "short": "Photos and text", "screen": "closing", "question": "Who provides the photos and text?", "why": "Work often stops because both sides were waiting for this.",
+     "options": [
+       {"id": "client", "label": "I will send them", "brief": "Client provides all photos and text", "task": "Add photos and text sent by the client", "price": 0, "show": {"kind": "text", "lines": ["Client provides all photos and text"]}, "words": ["i will", "me", "myself", "send"], "says": "\\b(i|we)('ll| will| can)? (send|give|provide|share)[^.!?\\n]{0,40}(photos?|text|content|images|pictures)"},
+       {"id": "shared", "label": "I send photos, freelancer writes", "brief": "Client provides photos. Freelancer writes the text", "task": "Write the text for all pages", "price": 600, "show": {"kind": "text", "lines": ["Client provides photos. Freelancer writes the text"]}, "words": ["photos", "writes", "shared"]},
+       {"id": "freelancer", "label": "Freelancer arranges both", "brief": "Freelancer arranges photos and text", "task": "Arrange photos and write the text", "price": 1500, "show": {"kind": "text", "lines": ["Freelancer arranges photos and text"]}, "words": ["freelancer", "both", "developer", "you"]}]},
+    {"id": "done", "short": "Definition of done", "screen": "closing", "question": "When is the project finished?", "why": "Both sides need the same finishing line.",
+     "options": [
+       {"id": "walk", "label": "When every step here works on a phone", "brief": "Finished when every step of this preview works on a phone", "task": "Test every step on a phone", "price": 0, "show": {"kind": "text", "lines": ["Finished when every step of this preview works on a phone"]}, "words": ["works", "phone", "step"]},
+       {"id": "orders", "label": "After the first 10 real orders", "brief": "Finished after the first 10 real orders", "task": "Support until 10 real orders", "price": 0, "show": {"kind": "text", "lines": ["Finished after the first 10 real orders"]}, "words": ["ten", "10", "orders"]},
+       {"id": "approve", "label": "When I approve it in writing", "brief": "Finished when the client approves in writing", "task": "Get written approval", "price": 0, "show": {"kind": "text", "lines": ["Finished when the client approves in writing"]}, "words": ["approve", "writing", "i say"]}]}
+  ]
+}

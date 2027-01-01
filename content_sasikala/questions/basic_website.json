@@ -1,0 +1,57 @@
+{
+  "id": "basic_website",
+  "name": "Business or personal website",
+  "base_price": 3000,
+  "detect": ["web ?site", "web ?page", "landing page", "portfolio", "site", "blog", "home ?page"],
+  "screens": [
+    {"id": "home", "view": "customer", "title": "First look", "text": "You are now a visitor. You have just opened the website.", "scene": "none"},
+    {"id": "menu", "view": "customer", "title": "Look around", "text": "The visitor opens the menu to see what else is here.", "scene": "none"},
+    {"id": "contact", "view": "customer", "title": "Get in touch", "text": "The visitor is interested and wants to reach you.", "scene": "none"},
+    {"id": "enquiry", "view": "owner", "title": "A new enquiry", "text": "You are the owner again. A visitor has tried to contact you.", "scene": "none"},
+    {"id": "old_info", "view": "problem", "title": "Old information", "text": "Your phone number changes, and the website still shows the old one.", "scene": "none"},
+    {"id": "spam", "view": "problem", "title": "Fake messages", "text": "One morning you find 50 fake messages from the contact form.", "scene": "none"},
+    {"id": "closing", "view": "closing", "title": "Before work starts", "text": "Two last things that cause most arguments.", "scene": "none"}
+  ],
+  "decisions": [
+    {"id": "purpose", "short": "Main purpose", "screen": "home", "question": "What should a visitor do on this website?", "why": "This decides what the first screen must show.",
+     "options": [
+       {"id": "contact", "label": "Contact me", "brief": "Main purpose: visitors contact the owner", "task": "Home page that leads to contact", "price": 300, "show": {"kind": "button", "lines": ["Contact us"]}, "words": ["contact", "call", "reach"]},
+       {"id": "work", "label": "See my work", "brief": "Main purpose: visitors see past work", "task": "Home page with a gallery of past work", "price": 700, "show": {"kind": "tiles", "lines": ["Work 1", "Work 2", "Work 3", "Work 4"]}, "words": ["work", "portfolio", "gallery", "projects"], "says": "\\b(portfolio|show(case)? (my|our) (work|projects))\\b"},
+       {"id": "learn", "label": "Read about us", "brief": "Main purpose: visitors read about the business", "task": "Home page with information about the business", "price": 300, "show": {"kind": "text", "lines": ["Who we are, what we do and why people trust us"]}, "words": ["read", "about", "information", "learn"]}]},
+    {"id": "pages", "short": "Number of pages", "screen": "menu", "question": "How many pages are there?", "why": "More pages need more design, text and testing.",
+     "options": [
+       {"id": "one", "label": "One long page", "brief": "One page website", "task": "One page with all sections", "price": 0, "show": {"kind": "fields", "lines": ["Home"]}, "words": ["one", "single", "1"], "says": "\\b(one|single|1)[- ]page"},
+       {"id": "five", "label": "Up to 5 pages", "brief": "Up to 5 pages", "task": "Up to 5 pages", "price": 1200, "show": {"kind": "fields", "lines": ["Home", "About", "Services", "Gallery", "Contact"]}, "words": ["five", "5", "four", "three"], "says": "\\b(3|4|5|three|four|five)[- ]pages?\\b"},
+       {"id": "ten", "label": "6 to 10 pages", "brief": "6 to 10 pages", "task": "6 to 10 pages", "price": 2500, "show": {"kind": "fields", "lines": ["Home", "About", "Services", "Prices", "Team", "Gallery", "Contact"]}, "words": ["ten", "10", "six", "more"], "says": "\\b(6|7|8|9|10|six|seven|eight|nine|ten)[- ]pages?\\b"}]},
+    {"id": "contact", "short": "Contact method", "screen": "contact", "question": "How should visitors contact you?", "why": "A form needs storage and protection. A button does not.",
+     "options": [
+       {"id": "form", "label": "Fill in a form", "brief": "Visitors contact through a form", "task": "Contact form", "price": 500, "show": {"kind": "fields", "lines": ["Name", "Phone or email", "Message"]}, "words": ["form", "fill"], "says": "\\b(contact|enquiry|inquiry) form\\b"},
+       {"id": "whatsapp", "label": "Tap a WhatsApp button", "brief": "Visitors contact through a WhatsApp button", "task": "WhatsApp button", "price": 100, "show": {"kind": "message", "lines": ["Hi, I saw your website"]}, "words": ["whatsapp", "chat"], "says": "\\bwhatsapp (button|chat|link)\\b"},
+       {"id": "call", "label": "See my phone number and map", "brief": "Phone number and map are shown", "task": "Phone number and map", "price": 150, "show": {"kind": "text", "lines": ["Call us", "Map and address"]}, "words": ["phone", "number", "map", "call"], "says": "\\b(google )?map\\b"}]},
+    {"id": "alert", "short": "Enquiry alert", "screen": "enquiry", "needs": {"contact": ["form"]}, "skip_text": "Visitors contact you directly, so no separate alert is needed. BriefBox does not ask this question.", "question": "How do you find out about the message?", "why": "Asked only because visitors use a form.",
+     "options": [
+       {"id": "email", "label": "An email", "brief": "Owner gets an email for each enquiry", "task": "Email for each enquiry", "price": 200, "show": {"kind": "text", "lines": ["Inbox: New enquiry from Anu"]}, "words": ["email", "mail"]},
+       {"id": "whatsapp", "label": "A WhatsApp message", "brief": "Owner gets a WhatsApp message for each enquiry", "task": "WhatsApp message for each enquiry", "price": 500, "show": {"kind": "message", "lines": ["New enquiry", "Anu: are you open on Sunday?"]}, "words": ["whatsapp", "message"]},
+       {"id": "list", "label": "I will check a list", "brief": "Enquiries are kept in a list for the owner", "task": "Page with a list of enquiries", "price": 400, "show": {"kind": "text", "lines": ["1 new enquiry in your list"]}, "words": ["check", "list", "page"]}]},
+    {"id": "updates", "short": "Updates", "screen": "old_info", "question": "Who changes the information?", "why": "Editing it yourself needs an extra editing page.",
+     "options": [
+       {"id": "self", "label": "I change it myself", "brief": "Client can edit the information", "task": "Editing page for the client", "price": 1200, "show": {"kind": "button", "lines": ["Edit this page"]}, "words": ["myself", "me", "i will"], "says": "\\b(update|edit|change) (it |the (site|website|content) )?(myself|ourselves|on my own)\\b"},
+       {"id": "ask", "label": "The freelancer changes it", "brief": "Freelancer makes updates when asked", "task": "Agree how updates are requested", "price": 300, "show": {"kind": "text", "lines": ["You send a message. The freelancer updates it."]}, "words": ["freelancer", "developer", "you"]},
+       {"id": "never", "label": "It will rarely change", "brief": "No regular updates are planned", "task": "", "price": 0, "show": {"kind": "text", "lines": ["The old number stays until you ask for new work."]}, "words": ["rarely", "never", "no"]}]},
+    {"id": "spam", "short": "Fake messages", "screen": "spam", "needs": {"contact": ["form"]}, "skip_text": "There is no form, so fake form messages cannot happen. BriefBox does not ask this question.", "question": "What should the website do about them?", "why": "Asked only because visitors use a form.",
+     "options": [
+       {"id": "block", "label": "Block most of them", "brief": "Form blocks fake messages", "task": "Protection against fake messages", "price": 300, "show": {"kind": "text", "lines": ["48 fake messages were blocked"]}, "words": ["block", "stop"]},
+       {"id": "delete", "label": "I will delete them", "brief": "Owner deletes fake messages by hand", "task": "", "price": 0, "show": {"kind": "text", "lines": ["You delete 50 messages by hand"]}, "words": ["delete", "myself"]},
+       {"id": "later", "label": "Add protection if it happens", "brief": "Protection is added only if fake messages become a problem", "task": "", "price": 0, "show": {"kind": "text", "lines": ["You ask the freelancer to add protection later"]}, "words": ["later", "if"]}]},
+    {"id": "content", "short": "Photos and text", "screen": "closing", "question": "Who provides the photos and text?", "why": "Work often stops because both sides were waiting for this.",
+     "options": [
+       {"id": "client", "label": "I will send them", "brief": "Client provides all photos and text", "task": "Add photos and text sent by the client", "price": 0, "show": {"kind": "text", "lines": ["Client provides all photos and text"]}, "words": ["i will", "me", "myself", "send"], "says": "\\b(i|we)('ll| will| can)? (send|give|provide|share)[^.!?\\n]{0,40}(photos?|text|content|images|pictures)"},
+       {"id": "shared", "label": "I send photos, freelancer writes", "brief": "Client provides photos. Freelancer writes the text", "task": "Write the text for all pages", "price": 600, "show": {"kind": "text", "lines": ["Client provides photos. Freelancer writes the text"]}, "words": ["photos", "writes", "shared"]},
+       {"id": "freelancer", "label": "Freelancer arranges both", "brief": "Freelancer arranges photos and text", "task": "Arrange photos and write the text", "price": 1500, "show": {"kind": "text", "lines": ["Freelancer arranges photos and text"]}, "words": ["freelancer", "both", "developer", "you"]}]},
+    {"id": "done", "short": "Definition of done", "screen": "closing", "question": "When is the project finished?", "why": "Both sides need the same finishing line.",
+     "options": [
+       {"id": "walk", "label": "When every step here works on a phone", "brief": "Finished when every step of this preview works on a phone", "task": "Test every step on a phone", "price": 0, "show": {"kind": "text", "lines": ["Finished when every step of this preview works on a phone"]}, "words": ["works", "phone", "step"]},
+       {"id": "live", "label": "When it is live on my own address", "brief": "Finished when the website is live on the client's own address", "task": "Put the website live on the client's address", "price": 300, "show": {"kind": "text", "lines": ["Finished when the website is live on the client's own address"]}, "words": ["live", "domain", "address"]},
+       {"id": "approve", "label": "When I approve it in writing", "brief": "Finished when the client approves in writing", "task": "Get written approval", "price": 0, "show": {"kind": "text", "lines": ["Finished when the client approves in writing"]}, "words": ["approve", "writing", "i say"]}]}
+  ]
+}

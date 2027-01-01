@@ -1,0 +1,25 @@
+{
+  "id": "other", "name": "Other project", "base_price": 1500, "detect": [], "screens": [],
+  "decisions": [
+    {"id": "amount", "short": "Amount of work", "screen": "", "question": "How many items do you need?", "why": "The amount of work changes the price most.",
+     "options": [
+       {"id": "one", "label": "One", "brief": "One item", "task": "One item", "price": 0, "show": {"kind": "text", "lines": []}, "words": ["one", "1", "single"]},
+       {"id": "few", "label": "2 to 5", "brief": "2 to 5 items", "task": "2 to 5 items", "price": 1500, "show": {"kind": "text", "lines": []}, "words": ["two", "three", "few", "five"]},
+       {"id": "many", "label": "More than 5", "brief": "More than 5 items", "task": "More than 5 items", "price": 4000, "show": {"kind": "text", "lines": []}, "words": ["many", "more", "ten"]}]},
+    {"id": "changes", "short": "Rounds of changes", "screen": "", "question": "How many times can you ask for changes?", "why": "Unlimited changes are the most common argument in this kind of work.",
+     "options": [
+       {"id": "one", "label": "1 round", "brief": "1 round of changes is included", "task": "1 round of changes", "price": 0, "show": {"kind": "text", "lines": []}, "words": ["one", "1"]},
+       {"id": "two", "label": "2 rounds", "brief": "2 rounds of changes are included", "task": "2 rounds of changes", "price": 300, "show": {"kind": "text", "lines": []}, "words": ["two", "2"]},
+       {"id": "four", "label": "4 rounds", "brief": "4 rounds of changes are included", "task": "4 rounds of changes", "price": 900, "show": {"kind": "text", "lines": []}, "words": ["four", "4", "many"]}]},
+    {"id": "content", "short": "Material", "screen": "", "question": "Who provides the text, photos or other material?", "why": "Work often stops because both sides were waiting for this.",
+     "options": [
+       {"id": "client", "label": "I will send it", "brief": "Client provides all material", "task": "Use material sent by the client", "price": 0, "show": {"kind": "text", "lines": []}, "words": ["i will", "me", "send"], "says": "\\b(i|we)('ll| will| can)? (send|give|provide|share)[^.!?\\n]{0,40}(photos?|text|content|images|pictures|footage|files)"},
+       {"id": "shared", "label": "We share it", "brief": "Client and freelancer both provide material", "task": "Agree who sends what", "price": 400, "show": {"kind": "text", "lines": []}, "words": ["share", "both", "some"]},
+       {"id": "freelancer", "label": "Freelancer arranges it", "brief": "Freelancer arranges all material", "task": "Arrange all material", "price": 1200, "show": {"kind": "text", "lines": []}, "words": ["freelancer", "you", "developer"]}]},
+    {"id": "done", "short": "Definition of done", "screen": "", "question": "When is the project finished?", "why": "Both sides need the same finishing line.",
+     "options": [
+       {"id": "files", "label": "When I receive the final files", "brief": "Finished when the client receives the final files", "task": "Send the final files", "price": 0, "show": {"kind": "text", "lines": []}, "words": ["files", "receive"]},
+       {"id": "used", "label": "When it is in use", "brief": "Finished when the work is in use", "task": "Help the client put it in use", "price": 300, "show": {"kind": "text", "lines": []}, "words": ["use", "live", "published"]},
+       {"id": "approve", "label": "When I approve it in writing", "brief": "Finished when the client approves in writing", "task": "Get written approval", "price": 0, "show": {"kind": "text", "lines": []}, "words": ["approve", "writing"]}]}
+  ]
+}
