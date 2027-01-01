@@ -76,6 +76,7 @@ button.main:hover:not(:disabled), a.button.main:hover { background: var(--night)
 .chat-line { display: flex; gap: .4rem; align-items: stretch; } .chat-line textarea { resize: none; padding: .5rem .6rem; line-height: 1.350; } .chat-line button { padding: .5rem .7rem; } .mic.on { background: #a3281c; color: #fff; border-color: #a3281c; }
 .work .preview { grid-template-columns: minmax(0, 1fr) minmax(0, 360px); gap: 1.600rem; } .work .two { gap: 1.800rem; }
 
+@media (max-width: 1420px) { .work .two { grid-template-columns: minmax(0, 1fr); gap: 1rem; } }
 @media (max-width: 1180px) { .work { grid-template-columns: minmax(0, 1fr); } .tab-chat { display: inline-flex !important; } .work .chat { display: none; } .work.chatting .chat { display: flex; border: 0; position: static; height: calc(100dvh - 190px); min-height: 440px; } .work.chatting .page { display: none; } .projects a { grid-template-columns: minmax(0, 1fr) 150px minmax(0, 170px); } .projects .num { display: none; } }
 @media (max-width: 860px) {
   .hero, .sides, .auth, .job { grid-template-columns: minmax(0, 1fr); } .auth { min-height: 0; } .auth-side h1 { margin-top: 1rem; } .offer { position: static; }
