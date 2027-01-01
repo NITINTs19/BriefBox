@@ -43,7 +43,7 @@ export const Logo = () => <span className="logo"><svg viewBox="0 0 32 32" aria-h
 
 const NAV: Any = {
   client: [["/", "home", "My projects"], ["/post", "plus", "Post a project"], ["/people", "people", "Freelancers"], ["/me", "me", "Profile"]],
-  freelancer: [["/", "home", "My projects"], ["/jobs", "search", "Find work"], ["/post", "plus", "Add a request"], ["/me", "me", "Profile"]],
+  freelancer: [["/", "home", "My projects"], ["/jobs", "search", "Find work"], ["/me", "me", "Profile"]],
 };
 
 /** The frame around every signed-in page. The menu depends on the role. */

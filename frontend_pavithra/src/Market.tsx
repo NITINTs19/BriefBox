@@ -1,23 +1,22 @@
 import { useState } from "react";
 import { Any, call, rupees } from "./api";
-import { A, go, initials, Problem, useData, useForm, useSession } from "./ui";
+import { A, go, initials, Problem, useData, useForm } from "./ui";
 
 export const range = (p: Any) => p.low === p.high ? rupees(p.low) : `${rupees(p.low)} to ${rupees(p.high)}`;
 const ago = (ms: number) => { const h = Math.floor((Date.now() - ms) / 3600000); return h < 1 ? "just now" : h < 24 ? `${h} hour${h > 1 ? "s" : ""} ago` : `${Math.floor(h / 24)} day${h > 47 ? "s" : ""} ago`; };
 
-/** A client writes a new project. A freelancer adds a message that a client sent. */
+/** A client writes a new project. Only clients can post. */
 export function Post() {
-  const client = useSession().user.role === "client";
   const [title, setTitle] = useState("");
   const [text, setText] = useState("");
   const { busy, error, submit } = useForm(async () => { const made = await call("/post", { title, text }); go("/w/" + made.id); });
   return (
     <main className="board slim">
-      <h1>{client ? "Post a project" : "Add a client’s request"}</h1>
-      <p className="lead">{client ? "Write it the way you would in a chat. Next, you will see what is clear and decide what is missing. Nothing is public until you open it for proposals." : "Paste the message you received. You will get a brief, and a link your client can open without an account."}</p>
+      <h1>Post a project</h1>
+      <p className="lead">Write it the way you would in a chat. Next, you will see what is clear and decide what is missing. Nothing is public until you open it for proposals.</p>
       <form onSubmit={submit}>
         <label>Project name<input id="title" maxLength={90} required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Online clothing store" /></label>
-        <label>{client ? "What do you need?" : "The client’s message"}<textarea id="text" rows={8} required minLength={5} maxLength={5000} value={text} onChange={(e) => setText(e.target.value)} placeholder="I want to build an online clothing store. Customers should pay with UPI…" /></label>
+        <label>What do you need?<textarea id="text" rows={8} required minLength={5} maxLength={5000} value={text} onChange={(e) => setText(e.target.value)} placeholder="I want to build an online clothing store. Customers should pay with UPI…" /></label>
         <p className="small">Leave out phone numbers, addresses and other private details.</p>
         <Problem text={error} />
         <button className="main" disabled={busy}>{busy ? "Reading it" : "Read my message"}</button>
@@ -34,7 +33,7 @@ export function Jobs() {
     <main className="board">
       <div className="board-head"><h1>Find work</h1><input id="find" className="find" type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder="Search projects" aria-label="Search projects" /></div>
       <Problem text={error} />
-      {data && !shown.length && <div className="empty"><h2>{find ? "No project matches this search" : "No open projects right now"}</h2><p>{find ? "Try a shorter word." : "New projects appear here as soon as a client opens one. You can also add a request you received."}</p>{!find && <A className="button" href="/post">Add a request</A>}</div>}
+      {data && !shown.length && <div className="empty"><h2>{find ? "No project matches this search" : "No open projects right now"}</h2><p>{find ? "Try a shorter word." : "New projects appear here as soon as a client opens one."}</p></div>}
       <ul className="jobs">{shown.map((j: Any) => (
         <li key={j.id}><A href={"/jobs/" + j.id}>
           <div><h2>{j.title}</h2><p className="small">{j.client}, {ago(j.at)}. {j.proposals} proposal{j.proposals === 1 ? "" : "s"}{j.mine ? ". You sent one" : ""}</p><p>{j.text.slice(0, 200)}</p></div>

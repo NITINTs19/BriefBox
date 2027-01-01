@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
+import { canListen, Ear, listen, quiet, speak } from "./speech";
 
 type Any = any;
-export const Recognition = (window as Any).SpeechRecognition || (window as Any).webkitSpeechRecognition;
+export const Recognition = canListen;
 
 /** Finds the option that shares the most words with what was said. A tie means we do not guess. */
 export function closest(said: string, options: Any[]) {
@@ -20,34 +21,22 @@ export function Voice({ questions, act, close }: Any) {
   const [listening, setListening] = useState(false);
   const [said, setSaid] = useState("");
   const [problem, setProblem] = useState("");
-  const mic = useRef<Any>(null);
+  const ear = useRef<Ear | null>(null);
   const d = questions[0];
 
-  const stop = () => { mic.current?.abort(); speechSynthesis?.cancel(); setListening(false); };
+  const stop = () => { ear.current?.cancel(); quiet(); setListening(false); };
   useEffect(() => stop, []);
 
-  function listen() {
+  function hear() {
     setProblem("");
-    const r = new Recognition();
-    mic.current = r;
-    r.lang = language;
-    r.interimResults = true;
-    r.onresult = (e: Any) => setSaid([...e.results].map((x: Any) => x[0].transcript).join(" "));
-    r.onerror = (e: Any) => { if (e.error !== "aborted") setProblem(e.error === "not-allowed" ? "The microphone is blocked. Allow it in your browser, or type your answer below." : "We could not hear that. Try again, or type your answer below."); };
-    r.onend = () => setListening(false);
-    try { r.start(); setListening(true); } catch { setListening(false); }
+    setListening(true);
+    ear.current = listen({ language, words: setSaid, pause: 3500, done: (_, trouble) => { setListening(false); setProblem(trouble); } });
   }
 
   function ask() {
     stop();
     setSaid("");
-    if (!d) return;
-    if (!("speechSynthesis" in window)) return listen();
-    const speech = new SpeechSynthesisUtterance(`${d.question} ${d.options.map((o: Any) => o.label).join(", or, ")}?`);
-    speech.lang = "en-IN";
-    speech.onend = listen;
-    speech.onerror = (e: Any) => { if (e.error !== "canceled" && e.error !== "interrupted") listen(); };
-    speechSynthesis.speak(speech);
+    if (d) speak(`${d.question} ${d.options.map((o: Any) => o.label).join(", or, ")}?`, hear);
   }
 
   useEffect(() => { if (agreed && d) ask(); }, [agreed, d?.id]);

@@ -80,9 +80,17 @@ button.main:hover:not(:disabled), a.button.main:hover { background: var(--night)
 @media (max-width: 860px) {
   .hero, .sides, .auth, .job { grid-template-columns: minmax(0, 1fr); } .auth { min-height: 0; } .auth-side h1 { margin-top: 1rem; } .offer { position: static; }
   .shell { display: block; padding-bottom: 68px; } .rail { position: static; height: auto; padding: .6rem .9rem; flex-direction: row; align-items: center; justify-content: space-between; } .rail-logo { padding: 0; }
-  .rail nav { position: fixed; z-index: 5; bottom: 0; left: 0; right: 0; grid-template-columns: repeat(4, 1fr); background: inherit; background-color: var(--night); padding: .3rem; } .shell.freelancer .rail nav { background-color: #28335a; } .rail nav a { flex-direction: column; gap: .1rem; font-size: .78rem; padding: .35rem .2rem; text-align: center; }
+  .rail nav { position: fixed; z-index: 5; bottom: 0; left: 0; right: 0; grid-auto-flow: column; grid-auto-columns: 1fr; background: inherit; background-color: var(--night); padding: .3rem; } .shell.freelancer .rail nav { background-color: #28335a; } .rail nav a { flex-direction: column; gap: .1rem; font-size: .78rem; padding: .35rem .2rem; text-align: center; }
   .rail-me { display: flex; align-items: center; margin: 0; padding: 0; } .rail-me b, .rail-me > span { display: none; } .rail-me button { white-space: nowrap; margin: 0; font-size: .84rem; padding: .3rem .6rem; min-height: 38px; } .rail-me .plain { padding-left: .5rem; }
   .projects a { grid-template-columns: minmax(0, 1fr) minmax(0, 150px); } .projects a > div:first-child { grid-column: 1 / -1; } .jobs a { grid-template-columns: 1fr 1fr; } .jobs a > div:first-child { grid-column: 1 / -1; }
   .work.chatting .chat { height: calc(100dvh - 290px); min-height: 400px; } .project .who { display: flex; } .project .who b { font-size: 1.050rem; } .project .top { position: static; } .work .preview, .work .two { grid-template-columns: minmax(0, 1fr); } .person { grid-template-columns: 40px minmax(0, 1fr); } .person > .num { grid-column: 2; } .face { width: 40px; height: 40px; } .listing { flex-direction: column; align-items: stretch; } .gap ul { columns: 1; }
 }
 @media print { .rail, .chat { display: none !important; } .shell, .work { display: block; } }
+
+/* type or talk */
+.switch { display: flex; } .switch button { min-height: 38px; padding: .3rem .85rem; } .switch button:first-child { border-radius: 6px 0 0 6px; border-right: 0; } .switch button:last-child { border-radius: 0 6px 6px 0; } .switch button[aria-pressed="true"] { background: var(--deep); border-color: var(--deep); color: #fff; } .freelancer .switch button[aria-pressed="true"] { background: #3b4a7a; border-color: #3b4a7a; }
+.choose { border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: .8rem .9rem; } .choose p { margin-bottom: .6rem; } .choose select { width: auto; }
+.talk { border-top: 1px solid var(--line); background: #fff; padding: 1rem; } .talk > .small { margin: .7rem 0 0; font-size: .82rem; line-height: 1.35; }
+.talk-state { display: flex; align-items: center; gap: .6rem; font-weight: 600; font-size: 1.15rem; margin: 0 0 .3rem; } .talk-state i { width: 14px; height: 14px; border-radius: 50%; background: #8a999f; } .talk.listening .talk-state i { background: #a3281c; } .talk.speaking .talk-state i { background: #3b4a7a; }
+.talk-words { min-height: 3.2em; max-height: 9em; overflow-y: auto; margin-bottom: .7rem; }
+@media (prefers-reduced-motion: no-preference) { .talk.listening .talk-state i { animation: hear 1.2s ease-in-out infinite; } @keyframes hear { 50% { box-shadow: 0 0 0 8px #a3281c33; } } }

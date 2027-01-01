@@ -93,7 +93,7 @@ export function Project({ address, guest }: { address: string; guest?: boolean }
         {current === "changes" && <Changes data={data} act={act} go={go} />}
         {current === "proposals" && <Proposals data={data} refresh={load} />}
       </main>
-      <Chat data={data} act={act} address={address} />
+      <Chat data={data} act={act} address={address} shown={current === "chat"} />
       </div>
     </div>
   );

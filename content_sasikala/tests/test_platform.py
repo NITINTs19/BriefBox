@@ -136,12 +136,13 @@ def test_link_can_be_added_to_the_right_account():
 
 def test_chat_without_ai_asks_and_understands(posted):
     client, pid = posted
+    assert [m["by"] for m in market.chat(pid, client)["messages"]] == ["ai"]  # the assistant speaks first
     first = market.say(pid, client, {"text": "hello", "ai": True})["messages"][1]
     assert first["by"] == "ai" and first["ask"] == "options" and first["suggestions"] == []
     second = market.say(pid, client, {"text": "size and colour please", "ai": True, "via": "voice"})["messages"]
     assert second[0]["via"] == "voice" and second[1]["suggestions"][0]["option"] == "size_colour"
     assert next(d for d in service.read(pid, client)["decisions"] if d["id"] == "options")["answer"] is None  # nothing is saved without a click
-    assert len(market.chat(pid, client)["messages"]) == 4
+    assert len(market.chat(pid, client)["messages"]) == 5
     assert market.chat(pid, client, second[0]["seq"])["messages"][0]["by"] == "ai"
 
 
@@ -188,3 +189,47 @@ def test_profile_is_cleaned():
     assert saved["skills"] == ["React"] and saved["works"][0]["title"] == "Site"
     with pytest.raises(Problem):
         accounts.save_profile(arun, {"name": "Arun", "works": [{"title": "Site", "link": "javascript:alert(1)"}]})
+
+
+def test_assistant_asks_the_first_question_once(posted):
+    client, pid = posted
+    for _ in range(3):
+        messages = market.chat(pid, client)["messages"]
+    assert len(messages) == 1 and messages[0]["ask"] == "options" and "First question" in messages[0]["text"]
+    assert market.say(pid, client, {"text": "size and colour", "ai": True})["messages"][1]["suggestions"][0]["option"] == "size_colour"
+
+
+def test_conversation_goes_through_every_question_without_ai(posted):
+    client, pid = posted
+    market.chat(pid, client)
+    asked = ["options"]
+    for words in ("size and colour", "yes with a cart", "buy as a guest", "upi online only", "home delivery", "show sold out", "exchange", "i will send them", "works on phone"):
+        asked.append(market.say(pid, client, {"text": words, "ai": True, "via": "voice"})["messages"][1]["ask"])
+    assert len(set(asked)) == len(asked) and asked[-1] == ""  # no question is asked twice, and it reaches the end
+
+
+def test_long_spoken_message_is_accepted(posted):
+    client, pid = posted
+    assert market.say(pid, client, {"text": "मुझे एक वेबसाइट चाहिए " * 150, "ai": True, "via": "voice"})["messages"][0]["via"] == "voice"
+
+
+def test_hindi_is_asked_for_and_ask_sends_nothing(posted, monkeypatch):
+    client, pid = posted
+    seen = []
+    monkeypatch.setattr(ai, "ask", lambda prompt, schema: seen.append(prompt))
+    sent = market.say(pid, client, {"ask": True, "language": "hi-IN"})["messages"]
+    assert [m["by"] for m in sent] == ["ai"] and "Devanagari" in seen[0]
+    market.say(pid, client, {"text": "upi", "ai": True, "language": "ta-IN"})
+    assert "Devanagari" not in seen[1]
+
+
+def test_only_clients_can_post():
+    with pytest.raises(Problem, match="Only a client"):
+        market.post(user("freelancer", "Arun"), {"text": TEXT})
+
+
+def test_assistant_moves_on_when_it_does_not_understand(posted):
+    client, pid = posted
+    market.chat(pid, client)
+    asked = [market.say(pid, client, {"text": "hmm", "ai": True})["messages"][1]["ask"] for _ in range(3)]
+    assert asked == ["options", "cart", "cart"]

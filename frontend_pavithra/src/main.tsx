@@ -23,7 +23,7 @@ function Page({ user }: { user: Any }) {
   return (
     <Shell>
       {first === "w" && second ? <Project key={second} address={second} />
-        : first === "post" ? <Post />
+        : first === "post" && client ? <Post />
         : first === "me" ? <Profile />
         : first === "jobs" && !client ? (second ? <Job key={second} id={second} /> : <Jobs />)
         : first === "people" && client ? <People />

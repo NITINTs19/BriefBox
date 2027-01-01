@@ -8,7 +8,7 @@ Built by team **Zero Guesswork**, Rajalakshmi Engineering College, for the MeetA
 
 - **Separate client and freelancer accounts.** Each role has its own sign-in page, menu and permissions. The server checks the role on every request.
 - **Clients** post a project, decide open points, open it for proposals, compare them and choose a freelancer.
-- **Freelancers** find projects with a brief, send a price, number of days and message, and show earlier work on a profile.
+- **Freelancers** find projects with a brief, send a price, number of days and message. Only clients can post projects, and show earlier work on a profile.
 - **Chat with text and voice.** Both sides and an AI assistant share one chat. The assistant turns "I want UPI only" into a suggested answer. Nothing is saved until a person presses the button.
 - **Try it without signing up.** "Try as a client" and "Try as a freelancer" open sample accounts, and you can switch sides. A single brief can also be made without an account at `/try`.
 

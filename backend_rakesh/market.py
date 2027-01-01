@@ -20,9 +20,9 @@ def _add_project(p: dict, user: dict):
 
 
 def post(user: dict, body: dict) -> dict:
-    """A client posts a project. A freelancer adds a message they received."""
-    need(user)
-    p = service.build_project(body, user["role"])
+    """Only a client can post a project."""
+    need(user, "client")
+    p = service.build_project(body, "client")
     _add_project(p, user)
     return {"id": p["id"]}
 
@@ -197,20 +197,28 @@ def _say(project_id: str, message: dict) -> dict:
 
 def chat(key: str, user, after: int = 0) -> dict:
     p, role, _ = service._load(key, user)
-    found = store.rows("SELECT seq, data FROM messages WHERE project_id = ? AND seq > ? ORDER BY seq DESC LIMIT 200", p["id"], after)
+    read = lambda: store.rows("SELECT seq, data FROM messages WHERE project_id = ? AND seq > ? ORDER BY seq DESC LIMIT 200", p["id"], after)
+    found = read()
+    if role == "client" and not after and not any(json.loads(data)["by"] == "ai" for _, data in found):
+        # The assistant speaks first. Its message always has number 1, so two open pages cannot add it twice.
+        first = {"by": "ai", "name": "BriefBox AI", "via": "text", "to": role, **assistant.opening(service.view(p, role))}
+        store.run(("INSERT INTO messages (project_id, seq, data) VALUES (?, 1, ?) ON CONFLICT (project_id, seq) DO NOTHING", (p["id"], json.dumps(first))))
+        found = read()
     return {"messages": [{"seq": seq, **json.loads(data)} for seq, data in reversed(found)], "ai": assistant.available()}
 
 
 def say(key: str, user, body: dict) -> dict:
-    """Sends a message to the other person, and to the assistant when `ai` is true."""
+    """Sends a message to the other person, and to the assistant when `ai` is true.
+    With `ask`, nothing is sent: the assistant only asks the next question in the chosen language."""
     p, role, _ = service._load(key, user)
-    text = _text(body.get("text"), 1500, "The message")
+    language = body.get("language") if body.get("language") in ("en-IN", "ta-IN", "hi-IN") else ""
+    text = "" if body.get("ask") else _text(body.get("text"), 4000, "The message")
     before = chat(key, user)["messages"]
     if sum(m["seq"] > _now() - 3_600_000_000 for m in before) >= 150:
         raise Problem("This chat is very busy. Please wait a little.", 429)
-    sent = [_say(p["id"], {"by": role, "name": user["name"] if user else "", "text": text, "via": "voice" if body.get("via") == "voice" else "text", "to": "ai" if body.get("ai") else ""})]
-    if body.get("ai"):
-        answer = assistant.reply(service.view(p, "client"), role, text, before[-10:])  # the client's view has no private price
+    sent = [] if body.get("ask") else [_say(p["id"], {"by": role, "name": user["name"] if user else "", "text": text, "via": "voice" if body.get("via") == "voice" else "text", "to": "ai" if body.get("ai") else ""})]
+    if body.get("ai") or body.get("ask"):
+        answer = assistant.reply(service.view(p, "client"), role, text, before, language)  # the client's view has no private price
         sent.append(_say(p["id"], {"by": "ai", "name": "BriefBox AI", "via": "text", "to": role, **answer}))
     return {"messages": sent}
 

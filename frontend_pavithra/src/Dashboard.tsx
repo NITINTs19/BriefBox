@@ -17,7 +17,7 @@ export function Dashboard() {
       <div className="board-head"><h1>My projects</h1><A className="button main" href={client ? "/post" : "/jobs"}>{client ? "Post a project" : "Find work"}</A></div>
       <Problem text={error} />
       {data?.projects.length === 0 && <div className="empty"><h2>{client ? "Start with one message" : "No projects yet"}</h2>
-        <p>{client ? "Write what you need the way you would say it in a chat. BriefBox shows what is still missing." : "Send a proposal on an open project, or add a message a client sent you."}</p>
+        <p>{client ? "Write what you need the way you would say it in a chat. BriefBox shows what is still missing." : "Send a proposal on an open project. When a client chooses you, it appears here."}</p>
         <A className="button" href={client ? "/post" : "/jobs"}>{client ? "Post a project" : "See open projects"}</A></div>}
       <ul className="projects">{data?.projects.map((p: Any) => (
         <li key={p.id}><A href={"/w/" + p.id}>
