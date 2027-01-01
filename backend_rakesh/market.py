@@ -159,7 +159,10 @@ def _next_step(p: dict, role: str, r: dict, waiting: int, is_open: bool) -> str:
         return "Answer a price request"
     if "new" in states:
         return "Check a change request"
-    return "Send a quotation" if not p["quote"] else "Approve the brief" if not approved else "Approved by you"
+    if not p["quote"]:
+        return "Send a quotation"
+    left = r["counts"]["missing"] + r["counts"]["unclear"]
+    return "Approved by you" if approved else f"Client has {left} points to decide" if left else "Approve the brief"
 
 
 def home(user: dict) -> dict:

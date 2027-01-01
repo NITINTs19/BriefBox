@@ -58,7 +58,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <nav aria-label="Main">{NAV[user.role].map(([href, icon, name]: string[]) => <A key={href} href={href} aria-current={(href === "/" ? path === "/" || path.startsWith("/w/") : path.startsWith(href)) ? "page" : undefined}><Icon name={icon} /><span>{name}</span></A>)}</nav>
         <div className="rail-me">
           <b>{user.name}</b><span>{user.role === "client" ? "Client account" : "Freelancer account"}</span>
-          {user.demo && <button onClick={() => swap("/demo/switch")}><span className="long">See the </span>{user.role === "client" ? "Freelancer" : "Client"} side</button>}
+          {user.demo && <button onClick={() => swap("/demo/switch")}>{user.role === "client" ? "Freelancer" : "Client"} side</button>}
           <button className="plain" onClick={() => swap("/logout")}>{user.demo ? "Leave" : "Sign out"}</button>
         </div>
       </aside>
