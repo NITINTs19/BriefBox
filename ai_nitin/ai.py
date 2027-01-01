@@ -56,13 +56,13 @@ def _post(path: str, body: dict, timeout: float):
     return None
 
 
-def ask(prompt: str, schema: dict, sound=None):
+def ask(prompt: str, schema: dict, sound=None, models=None):
     """Sends one prompt, with a sound if there is one, and returns the JSON text. None if the AI is off or did not answer."""
     if not available():
         return None
     parts = [{"text": prompt}] + ([{"inlineData": {"mimeType": "audio/wav", "data": sound}}] if sound else [])
-    for model, timeout in zip(MODELS, (13, 11)):
-        settings = {"responseMimeType": "application/json", "responseSchema": schema, "maxOutputTokens": 4096, "thinkingConfig": {"thinkingLevel": "low"}}
+    for model, timeout in zip(models or MODELS, (13, 11)):
+        settings = {"responseMimeType": "application/json", "responseSchema": schema, "maxOutputTokens": 4096, "thinkingConfig": {"thinkingLevel": "low" if "3.8" in model else "minimal"}}  # less thinking, faster talk
         answer = _post(f"models/{model.strip()}:generateContent", {"contents": [{"parts": parts}], "generationConfig": settings}, timeout)
         try:
             found = [p["text"] for p in answer["candidates"][0]["content"]["parts"] if p.get("text") and not p.get("thought")] if answer else []
