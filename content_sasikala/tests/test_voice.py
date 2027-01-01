@@ -5,7 +5,7 @@ import pytest
 
 from ai_nitin import ai, assistant, languages, sound
 from ai_nitin.analysis import DOUBT
-from backend_rakesh import accounts, market, service, store
+from backend_rakesh import accounts, market, samples, service, store
 
 WAV = base64.b64encode(sound._wav(b"\0\0" * 400)).decode()
 
@@ -20,7 +20,7 @@ def fresh(tmp_path, monkeypatch):
 
 @pytest.fixture
 def shop():
-    client = accounts.from_token(market.demo({"role": "client"}))
+    client = accounts.from_token(samples.start({"role": "client"}))
     return client, next(p["id"] for p in market.home(client)["projects"] if "clothing" in p["title"])
 
 
@@ -57,7 +57,7 @@ def test_only_messages_from_the_chat_are_read_aloud(shop, monkeypatch):
     assert market.voice(pid, client, first["seq"]) == b"RIFF" and said[0][0] == first["text"]
     with pytest.raises(service.Problem):
         market.voice(pid, client, 999)
-    stranger = accounts.from_token(market.demo({"role": "client"}))
+    stranger = accounts.from_token(samples.start({"role": "client"}))
     with pytest.raises(service.Problem):
         market.voice(pid, stranger, first["seq"])
 

@@ -38,13 +38,13 @@ def _log(p, role, text):
     p["log"] = p["log"][-200:]
 
 
-def build_project(body: dict, owner: str = "freelancer") -> dict:
+def build_project(body: dict, owner: str = "freelancer", use_ai: bool = True) -> dict:
     """Reads the message and makes a project. It is not saved yet."""
     text = _text(body.get("text"), MAX_REQUEST, "The request")
     if len(text) < 5:
         raise Problem("Please paste the full request.")
     result = analysis.analyse(text)
-    suggestions = ai.suggest(text)
+    suggestions = ai.suggest(text) if use_ai else None
     found = analysis.verified(text, suggestions or [])
     p = {"id": secrets.token_hex(8), "keys": {"freelancer": "f" + secrets.token_urlsafe(18), "client": "c" + secrets.token_urlsafe(18)},
          "owner": owner, "hired": False, "title": str(body.get("title") or "").strip()[:90],

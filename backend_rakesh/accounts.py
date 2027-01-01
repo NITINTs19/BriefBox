@@ -46,7 +46,7 @@ def public(user: dict) -> dict:
 
 
 def me(user: dict) -> dict:
-    return {**public(user), "email": user["email"], "demo": bool(user["space"])}
+    return {**public(user), "email": user["email"], "demo": bool(user["space"]), "samples": user.get("samples") or {}}
 
 
 def start_session(user_id: str) -> str:

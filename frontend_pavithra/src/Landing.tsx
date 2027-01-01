@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { call } from "./api";
+import { Guide } from "./Guide";
 import { A, go, Logo, Problem, useForm, useSession } from "./ui";
 
 // The real questions and counts for this message, from the online ordering set.
@@ -43,13 +44,14 @@ export function Landing() {
   return (
     <div className="landing">
       <header className="land-top"><Logo /><nav aria-label="Accounts"><A href="/login/client">Client sign in</A><A href="/login/freelancer">Freelancer sign in</A></nav></header>
+      <div className="judge"><p><b>Judge or visitor?</b> You don’t need a username or password.</p><button className="main" onClick={() => document.getElementById("review")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}>See the review guide</button></div>
       <section className="hero">
         <div>
           <h1>Agree on the project before anyone builds it</h1>
           <p>BriefBox is a freelancing platform where a short message becomes a clear brief. Clients decide the missing points, freelancers price the real work, and both approve the same version.</p>
           <div className="row"><A href="/join/client" className="button main">Hire a freelancer</A><A href="/join/freelancer" className="button">Find work</A></div>
           <form className="sample" onSubmit={demo.submit}>
-            <span>Just looking?</span>
+            <span>Look around without an account:</span>
             <button disabled={demo.busy} onClick={() => setRole("client")}>Try as a client</button>
             <button disabled={demo.busy} onClick={() => setRole("freelancer")}>Try as a freelancer</button>
           </form>
@@ -57,6 +59,7 @@ export function Landing() {
         </div>
         <Countdown />
       </section>
+      <Guide />
       <section className="sides">{SIDES.map(([id, title, line, steps]) => (
         <div key={id} className={id}><h2>{title}</h2><p>{line}</p><ol>{steps.map((s) => <li key={s}>{s}</li>)}</ol><A href={"/join/" + id} className="button">{id === "client" ? "Create a client account" : "Create a freelancer account"}</A></div>))}
       </section>

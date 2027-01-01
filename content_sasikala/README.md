@@ -6,7 +6,7 @@ Responsible: **Sasikala D B**
 |---|---|
 | `questions/` | Screens, questions, options and prices for each project type |
 | `sample_requests.json` | 30 sample messages with the correct labels |
-| `tests/` | 182 automatic tests. Run `python -m pytest` |
+| `tests/` | 186 automatic tests. Run `python -m pytest` |
 | `docs/HOW_IT_WORKS.md` | How the parts work together |
 | `docs/LIMITS.md` | What does not work yet, and privacy |
 

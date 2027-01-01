@@ -4,20 +4,26 @@
 
 A freelancing platform where a short message becomes a clear brief. The client decides the missing points, the freelancer prices the real work, and both approve the same version before anyone starts.
 
-**Live product: https://briefbox-one.vercel.app** (no sign-up needed)
+**Live product: https://briefbox-one.vercel.app** (no sign-up or password needed)
 
 Team **Zero Guesswork**, Rajalakshmi Engineering College. MeetAndHack Hackathon, Round 2: The Build.
 
 ![A client answers in Tanglish and the assistant suggests the clear answers](content_sasikala/docs/images/chat.jpg)
 
-## Check it in three minutes
+## Review it in about three minutes
 
-1. Open the live product and press **Try as a client**. It opens a sample account with two projects.
-2. Open **Cake ordering website** and answer a yellow box. The number of possible projects at the top gets smaller.
-3. In the chat, choose a language, then tap an option, type or press **Talk**. Try: "Half payment now, balance delivery apo. Order vantha WhatsApp message venum."
-4. Save a suggested answer, then open **Brief** to see it with its source.
-5. Press **Freelancer side**, open **Find work** and send a proposal for the clothing store. Go back to the client side and choose it.
-6. Approve on both sides, then ask for a change such as "Add customer login". BriefBox says if it is minor or major.
+**Open https://briefbox-one.vercel.app/review and press "Start with step 1".** You don't need a username or password. You get your own private copy of the sample projects, and a guide at the top of each page tells you what to try next.
+
+| Step | Side | What to try | What you will see |
+|---|---|---|---|
+| 1 | Client | Answer a yellow box in the cake website preview | The number of possible projects gets smaller |
+| 2 | Client | In the chat, tap an option or type "Half payment now, balance delivery apo" | The assistant understands the mixed language and suggests an answer to save |
+| 3 | Freelancer | Send a price for the clothing store | The open points are shown before the price |
+| 4 | Client | Compare the proposals and choose one | Everyone priced the same brief, and lowest prices stay private |
+| 5 | Client | Read the approved tuition centre brief | One possible project, a saved version and a "Not included" list |
+| 6 | Client | Check a later request | Online payment is marked major, with the reason |
+
+The sample people, messages and prices are made up. They are in [`samples.py`](backend_rakesh/samples.py). The counts, briefs, saved versions and change checks come from the same code that real projects use.
 
 ## The platform
 
@@ -25,7 +31,7 @@ Team **Zero Guesswork**, Rajalakshmi Engineering College. MeetAndHack Hackathon,
 - **Clients** post a project, decide open points, open it for proposals, compare them and choose a freelancer.
 - **Freelancers** find projects with a brief, send a price, number of days and message, and show earlier work on a profile. Only clients can post projects.
 - **Chat with text and voice.** Both sides and an AI assistant share one chat. The assistant turns "I want UPI only" into a suggested answer. An AI suggestion is saved only when a person presses the button or says "save it".
-- **Try it without signing up.** "Try as a client" and "Try as a freelancer" open sample accounts, and you can switch sides. A single brief can also be made without an account at `/try`.
+- **Try it without signing up.** The sample accounts have projects at every stage: draft, open for proposals, agreeing and approved. You can switch sides at any time. A single brief can also be made without an account at `/try`.
 
 ## What happens inside a project
 
@@ -48,7 +54,7 @@ Team **Zero Guesswork**, Rajalakshmi Engineering College. MeetAndHack Hackathon,
 
 Each folder has its own README. The few files outside them start and publish the product: `api/index.py` tells Vercel where the API is, `run.py` starts everything on a laptop, and `build.mjs` builds the screens.
 
-## How the parts fit together./
+## How the parts fit together
 
 ```
 Browser (React)  ->  FastAPI on Vercel  ->  Neon PostgreSQL
@@ -70,7 +76,7 @@ npm run build
 python run.py
 ```
 
-Open http://localhost:8000. Run the 182 tests with `python -m pytest`.
+Open http://localhost:8000. Run the 186 tests with `python -m pytest`.
 
 ## Put it online
 

@@ -4,7 +4,7 @@ import json
 import pytest
 
 from ai_nitin import ai, assistant
-from backend_rakesh import accounts, market, service, store
+from backend_rakesh import accounts, market, samples, service, store
 from backend_rakesh.service import Problem
 
 TEXT = "I want to build an online clothing store."
@@ -171,14 +171,14 @@ def test_private_price_never_reaches_the_ai(posted, monkeypatch):
 
 
 def test_demo_accounts_are_separate_from_real_ones():
-    priya = accounts.from_token(market.demo({"role": "client"}))
-    arun = accounts.from_token(market.demo_switch(priya))
+    priya = accounts.from_token(samples.start({"role": "client"}))
+    arun = accounts.from_token(samples.switch(priya))
     assert (priya["role"], arun["role"]) == ("client", "freelancer")
-    assert [j["title"] for j in market.jobs(arun)] == ["Online clothing store"]
+    assert [j["title"] for j in market.jobs(arun)] == ["Online clothing store", "Pickle orders from home", "Dental clinic website"]
     real = user("freelancer", "Real")
     assert market.jobs(real) == [] and market.people(user("client", "Real")) == []
     with pytest.raises(Problem):
-        market.demo_switch(real)
+        samples.switch(real)
     with pytest.raises(Problem):
         accounts.login({"email": priya["email"], "password": "no password", "role": "client"})
 
@@ -233,3 +233,35 @@ def test_assistant_moves_on_when_it_does_not_understand(posted):
     market.chat(pid, client)
     asked = [market.say(pid, client, {"text": "hmm", "ai": True})["messages"][1]["ask"] for _ in range(3)]
     assert asked == ["options", "cart", "cart"]
+
+
+def test_samples_show_every_stage():
+    priya = accounts.from_token(samples.start({"role": "client"}))
+    found = {p["id"]: p for p in market.home(priya)["projects"]}
+    stage = {name: found[i]["stage"] for name, i in accounts.me(priya)["samples"].items()}
+    assert stage == {"cakes": "agree", "shop": "open", "tuition": "approved", "photos": "draft"}
+    assert found[priya["samples"]["cakes"]]["guess"] == 5103 and found[priya["samples"]["tuition"]]["guess"] == 1
+
+
+def test_sample_changes_are_checked_against_the_brief():
+    priya = accounts.from_token(samples.start({"role": "client"}))
+    seen = service.read(priya["samples"]["tuition"], priya)
+    assert [(c["type"], c["status"]) for c in seen["changes"]] == [("minor", "agreed"), ("major", "offered"), ("major", "new")]
+    assert "Not included" in seen["changes"][1]["why"] and seen["intact"] and seen["approved"] == {"freelancer": True, "client": True}
+
+
+def test_each_visitor_has_a_private_copy():
+    one, two = (accounts.from_token(samples.start({"role": "client"})) for _ in range(2))
+    assert not set(one["samples"].values()) & set(two["samples"].values())
+    with pytest.raises(Problem):
+        service.read(one["samples"]["cakes"], two)
+
+
+def test_samples_hide_the_lowest_price_and_allow_a_new_proposal():
+    priya = accounts.from_token(samples.start({"role": "client"}))
+    shop = priya["samples"]["shop"]
+    offers = market.proposals(priya, shop)["proposals"]
+    assert [o["price"] for o in offers] == [7800, 9500] and all("minimum" not in o for o in offers)
+    arun = accounts.from_token(samples.switch(priya))
+    market.propose(arun, shop, {"price": 8000, "minimum": 7500, "days": 11, "note": "I have built stores."})
+    assert len(market.proposals(priya, shop)["proposals"]) == 3

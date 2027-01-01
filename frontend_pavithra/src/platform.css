@@ -101,3 +101,20 @@ button.main:hover:not(:disabled), a.button.main:hover { background: var(--night)
 .save-all { border-radius: 0; border-width: 1px 0 0; border-color: #7cc39d; background: #dff4e8; color: #12563a; font-weight: 600; padding: .7rem; }
 .bars { display: inline-flex; align-items: center; gap: 3px; height: 28px; vertical-align: middle; } .bars i, .talk-state .bars i { width: 4px; border-radius: 2px; background: #a3281c; animation: none !important; box-shadow: none; transition: height 80ms linear; }
 .dictate { margin: -.3rem 0 .9rem; } .dictate select { width: auto; } .dictate .stop { background: #a3281c; color: #fff; border-color: #a3281c; } .dictate .icon { width: 18px; height: 18px; }
+
+/* review guide: for judges and visitors */
+.judge { background: var(--mint); color: var(--ink); display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; align-items: center; justify-content: center; padding: .7rem 1rem; } .judge p { margin: 0; }
+.judge button.main, .guide button.main, .guide-bar button.main { background: var(--deep); border-color: var(--deep); color: #fff; }
+.guide { padding: clamp(2rem, 5vw, 4rem) clamp(1rem, 4vw, 3.500rem); display: grid; grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); gap: 1.5rem clamp(2rem, 5vw, 5rem); align-items: start; scroll-margin-top: 0; }
+.guide h2 { font-size: 1.900rem; line-height: 1.15; margin: 0 0 .8rem; } .guide-head button { margin-top: .6rem; }
+.guide ol { margin: 0; padding: 0; list-style: none; counter-reset: step; } .guide li { counter-increment: step; display: grid; grid-template-columns: 2.2rem minmax(0, 1fr) auto; gap: .2rem 1rem; align-items: center; padding: 1rem 0; border-top: 1px solid var(--line); } .guide li:last-child { border-bottom: 1px solid var(--line); }
+.guide li::before { content: counter(step); font-size: 1.500rem; font-weight: 700; color: var(--deep); align-self: start; line-height: 1.25; } .guide li.freelancer::before { color: #3b4a7a; }
+.guide h3 { margin: 0 0 .15rem; font-size: 1.120rem; } .guide li p { margin: 0; } .guide .see { color: var(--soft); } .guide li button { white-space: nowrap; } .guide li.freelancer button { border-color: #3b4a7a; color: #3b4a7a; }
+.guide-foot { grid-column: 2; margin: 0; color: var(--soft); font-size: .94rem; }
+.guide-bar { background: var(--mint); border-bottom: 1px solid #b9d8ce; padding: .6rem 1.500rem; display: flex; gap: .5rem 1.5rem; align-items: center; justify-content: space-between; } .freelancer .guide-bar { background: #e9ecf6; border-color: #c9d0e6; } .freelancer .guide-bar button.main { background: #3b4a7a; border-color: #3b4a7a; }
+.guide-bar p { margin: 0; max-width: 80ch; line-height: 1.4; } .guide-bar .row { flex: none; flex-wrap: nowrap; margin: 0; } .guide-bar button { min-height: 40px; white-space: nowrap; }
+.judge-note { max-width: 26rem; background: var(--mint); border-radius: 6px; padding: .9rem 1rem; margin-bottom: 1.8rem; } .judge-note p { margin: 0 0 .5rem; } .auth.freelancer .judge-note { background: #e9ecf6; }
+.guide-bar ~ .project .chat { height: calc(100vh - 205px); }
+@media (max-width: 1180px) { .guide-bar { flex-wrap: wrap; } .guide-bar ~ .project .work.chatting .chat { height: 440px; } }
+@media (max-width: 860px) { .guide { grid-template-columns: minmax(0, 1fr); } .guide-foot { grid-column: 1; } .guide li { grid-template-columns: 1.8rem minmax(0, 1fr); } .guide li button { grid-column: 2; justify-self: start; margin-top: .4rem; } .guide-bar { padding: .6rem .9rem; } .guide-bar p span { display: none; } }
+@media print { .guide-bar { display: none; } }

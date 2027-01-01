@@ -8,7 +8,7 @@ from starlette.concurrency import run_in_threadpool
 
 from ai_nitin import ai
 
-from . import accounts, market, service, store
+from . import accounts, market, samples, service, store
 
 app = FastAPI(title="BriefBox", docs_url="/api/docs", openapi_url="/api/openapi.json")
 MAX_BODY = 40_000
@@ -95,13 +95,13 @@ async def profile(request: Request):
 
 @app.post("/api/demo")
 async def demo(request: Request):
-    return await signed_in(market.demo, await read_body(request))
+    return await signed_in(samples.start, await read_body(request))
 
 
 @app.post("/api/demo/switch")
 async def demo_switch(request: Request):
     await read_body(request)
-    return await signed_in(market.demo_switch, await who(request))
+    return await signed_in(samples.switch, await who(request))
 
 
 # ---- platform ----------------------------------------------------------------------------------

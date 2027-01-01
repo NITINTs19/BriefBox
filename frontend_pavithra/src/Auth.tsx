@@ -6,6 +6,7 @@ import { A, go, Logo, Problem, useForm, useSession } from "./ui";
 export function Auth({ mode, role }: { mode: string; role: string }) {
   const { setUser } = useSession();
   const [form, setForm] = useState({ name: "", email: "", password: "" });
+  const demo = useForm(async () => { const made = await call("/demo", { role }); setUser(made.user); go("/"); });
   const isNew = mode === "join", other = role === "client" ? "freelancer" : "client";
   const set = (key: string) => (e: any) => setForm({ ...form, [key]: e.target.value });
   const { busy, error, submit } = useForm(async () => {
@@ -19,6 +20,7 @@ export function Auth({ mode, role }: { mode: string; role: string }) {
         <h1>{role === "client" ? "Get the project you have in mind" : "Price the work you will really do"}</h1>
         <p>{role === "client" ? "Post projects, decide open points, choose a freelancer and approve the brief." : "Find projects with a clear brief, send proposals and keep every change on record."}</p></div>
       <main>
+        <div className="judge-note"><p><b>Judge or visitor?</b> You don’t need a password.</p><button disabled={demo.busy} onClick={() => demo.submit()}>Open a sample {role} account</button><Problem text={demo.error} /></div>
         <form onSubmit={submit}>
           <h2>{isNew ? "Create your" : "Sign in to your"} {role} account</h2>
           {isNew && <label>Your name<input id="name" autoComplete="name" required maxLength={60} value={form.name} onChange={set("name")} /></label>}

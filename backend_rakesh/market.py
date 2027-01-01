@@ -1,4 +1,4 @@
-"""The freelancing side: posting a project, finding work, proposals, hiring, chat and the demo accounts."""
+"""The freelancing side: posting a project, finding work, proposals, hiring and chat."""
 import json
 import secrets
 import time
@@ -268,37 +268,3 @@ def voice(key: str, user, seq: int) -> bytes:
     if not made:
         raise Problem("The AI voice service is busy.", 503)
     return made
-
-
-# ---- demo --------------------------------------------------------------------------------------
-
-DEMO_WORK = [{"title": "Order page for a sweet shop", "did": "Sample entry. Designed and built the order form and the owner page.", "link": ""}]
-
-
-def demo(body: dict) -> str:
-    """Two linked sample accounts in their own space, so a visitor can try both sides without signing up."""
-    role = body.get("role") if body.get("role") in accounts.ROLES else "client"
-    space = secrets.token_hex(8)
-    locked = "00$no password"  # nobody can sign in to a demo account with a password
-    client = accounts.by_id(accounts.add_user(f"client-{space}@demo.invalid", "client", locked, "Priya (sample)", space))
-    freelancer = accounts.by_id(accounts.add_user(f"freelancer-{space}@demo.invalid", "freelancer", locked, "Arun (sample)", space, headline="Websites for small shops", skills=["React", "Python", "Payments"],
-                                                  rate=5000, about="Sample profile, so that you can try the platform.", works=DEMO_WORK))
-    cakes = service.build_project({"title": "Cake ordering website", "text": "Hi, I make cakes at home and take orders on WhatsApp. Need a website where people can see my cakes and order online. It should look premium. Want it before Pongal."}, "client")
-    shop = service.build_project({"title": "Online clothing store", "text": "I want to build an online clothing store. Maybe customer login later."}, "client")
-    for p in (cakes, shop):
-        _add_project(p, client)
-        set_listing(client, p["id"], {"open": True, "title": p["title"]})
-    propose(freelancer, cakes["id"], {"price": 6500, "minimum": 5000, "days": 12, "note": "I have built order pages for home businesses. I will start once the open points are decided."})
-    offer = proposals(client, cakes["id"])["proposals"][0]["id"]
-    hire(client, cakes["id"], {"proposal": offer})
-    _say(cakes["id"], {"by": "freelancer", "name": freelancer["name"], "via": "text", "to": "", "text": "Hi Priya, thanks for choosing me. Could you go through the preview and decide the yellow boxes?"})
-    return accounts.start_session((client if role == "client" else freelancer)["id"])
-
-
-def demo_switch(user: dict) -> str:
-    """Moves a visitor to the other sample account."""
-    need(user)
-    if not user["space"]:
-        raise Problem("Only sample accounts can switch sides.", 403)
-    other = store.rows("SELECT id FROM users WHERE space = ? AND role <> ?", user["space"], user["role"])
-    return accounts.start_session(other[0][0])

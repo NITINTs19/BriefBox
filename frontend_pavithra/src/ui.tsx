@@ -13,7 +13,7 @@ export function A({ href, children, ...rest }: Any) {
 }
 
 // ---- who is signed in
-export const Session = createContext<Any>({ user: null, setUser: () => {} });
+export const Session = createContext<Any>({ user: null, setUser: () => {}, step: null, setStep: () => {} });
 export const useSession = () => useContext(Session);
 
 /** Loads something from the API and keeps the error beside it. */
@@ -47,10 +47,10 @@ const NAV: Any = {
 };
 
 /** The frame around every signed-in page. The menu depends on the role. */
-export function Shell({ children }: { children: ReactNode }) {
-  const { user, setUser } = useSession();
+export function Shell({ children, bar }: { children: ReactNode; bar?: ReactNode }) {
+  const { user, setUser, setStep } = useSession();
   const path = usePath();
-  const swap = async (where: string, body: object = {}) => { const made = await call(where, body); setUser(made.user); go("/"); };
+  const swap = async (where: string, body: object = {}) => { const made = await call(where, body); setStep(null); setUser(made.user); go("/"); };
   return (
     <div className={"shell " + user.role}>
       <aside className="rail">
@@ -62,7 +62,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <button className="plain" onClick={() => swap("/logout")}>{user.demo ? "Leave" : "Sign out"}</button>
         </div>
       </aside>
-      <div className="stage">{children}</div>
+      <div className="stage">{bar}{children}</div>
     </div>
   );
 }

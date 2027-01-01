@@ -14,7 +14,7 @@ export function Project({ address, guest }: { address: string; guest?: boolean }
   const [data, setData] = useState<Any>(null);
   const [error, setError] = useState("");
   const [note, setNote] = useState("");
-  const [tab, setTab] = useState("");
+  const [tab, setTab] = useState(location.pathname.split("/")[3] || "");
   const [talk, setTalk] = useState(0); // counts up when “Answer by talking” is pressed
   const busy = useRef(0);
 
@@ -27,6 +27,12 @@ export function Project({ address, guest }: { address: string; guest?: boolean }
       setData((old: Any) => { if (!old) setError(e.message); return old; });
     }
   }, [address]);
+
+  useEffect(() => { // the review guide opens one page of a project, such as /w/id/brief
+    const moved = () => setTab(location.pathname.split("/")[3] || "");
+    addEventListener("popstate", moved);
+    return () => removeEventListener("popstate", moved);
+  }, []);
 
   useEffect(() => {
     load();
@@ -78,7 +84,7 @@ export function Project({ address, guest }: { address: string; guest?: boolean }
           {data.quote > 0 ? <div><b>{rupees(data.quote + brief.extra)}</b><span>quotation</span></div> : <div><b>{brief.low === brief.high ? rupees(brief.low) : `${rupees(brief.low)} to ${rupees(brief.high)}`}</b><span>{brief.low === brief.high ? "estimated price" : "price range"}</span></div>}
         </div>
       </header>
-      <nav className="tabs" aria-label="Project">
+      <nav className="tabs" aria-label="Project" ref={(nav: any) => { const on = nav?.querySelector("[aria-current]"); if (on && nav.dataset.on !== on.textContent) { nav.dataset.on = on.textContent; nav.scrollLeft = on.offsetLeft - nav.offsetLeft - 16; } }}>
         {tabs.map(([id, name]) => <button key={id} className={"tab-" + id} aria-current={current === id ? "page" : undefined} onClick={() => go(id)}>{id === "chat" && <Icon name="chat" />}{name}</button>)}
       </nav>
       {!data.saved && <p className="warn">This copy of BriefBox has no permanent storage yet. Projects may disappear.</p>}
